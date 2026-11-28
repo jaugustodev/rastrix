@@ -1,4 +1,3 @@
-# Loki in single-binary mode with filesystem storage. Local development only.
 auth_enabled: false
 
 server:
@@ -17,7 +16,6 @@ common:
       chunks_directory: /loki/chunks
       rules_directory: /loki/rules
 
-# tsdb + v13 is required for structured metadata and native OTLP ingestion.
 schema_config:
   configs:
     - from: 2024-01-01

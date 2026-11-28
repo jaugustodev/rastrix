@@ -1,4 +1,3 @@
-# Tempo in single-binary mode with local storage. Local development only.
 stream_over_http_enabled: true
 
 server:
@@ -14,8 +13,6 @@ distributor:
         http:
           endpoint: "0.0.0.0:4318"
 
-# Generates RED metrics (span-metrics) and the service graph from traces
-# and writes them to Mimir.
 metrics_generator:
   registry:
     external_labels:

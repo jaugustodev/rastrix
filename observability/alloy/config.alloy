@@ -1,6 +1,3 @@
-// Receives OTLP (traces, metrics, logs) from applications and forwards
-// each signal to its backend.
-
 otelcol.receiver.otlp "default" {
   grpc {
     endpoint = "0.0.0.0:4317"
@@ -9,6 +6,17 @@ otelcol.receiver.otlp "default" {
   http {
     endpoint = "0.0.0.0:4318"
   }
+
+  output {
+    traces  = [otelcol.processor.memory_limiter.default.input]
+    metrics = [otelcol.processor.memory_limiter.default.input]
+    logs    = [otelcol.processor.memory_limiter.default.input]
+  }
+}
+
+otelcol.processor.memory_limiter "default" {
+  check_interval = "1s"
+  limit          = "512MiB"
 
   output {
     traces  = [otelcol.processor.batch.default.input]
@@ -25,7 +33,6 @@ otelcol.processor.batch "default" {
   }
 }
 
-// Traces -> Tempo (OTLP gRPC)
 otelcol.exporter.otlp "tempo" {
   client {
     endpoint = "tempo:4317"
@@ -36,7 +43,6 @@ otelcol.exporter.otlp "tempo" {
   }
 }
 
-// Metrics -> Mimir (OTLP converted to Prometheus remote write)
 otelcol.exporter.prometheus "mimir" {
   forward_to = [prometheus.remote_write.mimir.receiver]
 }
@@ -47,7 +53,6 @@ prometheus.remote_write "mimir" {
   }
 }
 
-// Logs -> Loki (native OTLP endpoint)
 otelcol.exporter.otlphttp "loki" {
   client {
     endpoint = "http://loki:3100/otlp"
