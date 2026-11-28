@@ -1,13 +1,7 @@
-## Summary
+## Context
 
-<!-- What does this PR change, and why? -->
+<!-- Why is this change needed? What problem does it solve? -->
 
-## How to test
+## What changed
 
-<!-- Commands or steps a reviewer can run to check the change. -->
-
-## Checklist
-
-- [ ] Title follows Conventional Commits (e.g. `feat(demo): ...`)
-- [ ] `npm run typecheck` and `npm test` pass in `demo/`
-- [ ] Docs and `.env.example` updated if behavior or config changed
+<!-- Describe the change in plain language, so anyone can understand it without reading the code. -->
