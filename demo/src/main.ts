@@ -1,8 +1,7 @@
-import { app } from "./app.js";
-import { logger } from "./infra/monitoring/logger.js";
+import { app } from "./app.ts";
+import { logger } from "./infra/monitoring/logger.ts";
+import { config } from "./config.ts"
 
-const port = Number(process.env.PORT ?? 3000);
-
-app.listen(port, () => {
-  logger.info(`Server running at http://localhost:${port}`);
+app.listen(config.port, () => {
+  logger.info(`Server running at http://localhost:${config.port}`);
 });

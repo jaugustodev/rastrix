@@ -1,8 +1,8 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import { Scalar } from "@scalar/express-api-reference";
-import { getHealth } from "../controllers/health.controller.js";
-import { openApiDocument } from "../docs/openapi.js";
+import { getHealth } from "../controllers/health.controller.ts";
+import { openApiDocument } from "../docs/openapi.ts";
 
 const router = Router();
 
