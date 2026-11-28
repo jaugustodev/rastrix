@@ -1,0 +1,11 @@
+import { describe, it, expect } from "vitest"
+import request from "supertest"
+import { app } from "../src/app"
+
+describe("GET /teste1", () => {
+    it("returns 404 and status Route not found",  async () => {
+        const res = await request(app).get("/teste1");
+        expect(res.status).toBe(404);
+        expect(res.body).toEqual({ error: "Route not found" });
+    })
+})
