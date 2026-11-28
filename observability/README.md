@@ -41,6 +41,18 @@ curl localhost:9009/ready   # Mimir
 
 In Grafana, go to **Connections → Data sources**. Mimir, Tempo and Loki are already provisioned and linked (trace → logs, trace → metrics, log → trace).
 
+## Send telemetry from the demo API
+
+The demo uses OpenTelemetry auto-instrumentation (`demo/src/infra/monitoring/otel.ts`): HTTP/Express traces, HTTP and Node runtime metrics, and `pino` logs, all sent via OTLP to Alloy.
+
+```bash
+cd demo
+npm run dev                 # local: sends to http://localhost:4318
+docker compose up --build   # container: sends to http://host.docker.internal:4318
+```
+
+Call `curl localhost:3000/health` a few times, then open the **Rastrix Demo API** dashboard in Grafana (provisioned from `grafana/dashboards/`). Metrics are exported every 5s (`OTEL_METRIC_EXPORT_INTERVAL`).
+
 ## Stop
 
 ```bash
