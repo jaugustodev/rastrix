@@ -1,4 +1,3 @@
-# Mimir in monolithic mode with filesystem storage. Local development only.
 multitenancy_enabled: false
 
 server:

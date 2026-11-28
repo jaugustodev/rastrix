@@ -1,6 +1,3 @@
-# Data sources provisioned on Grafana startup.
-# Fixed UIDs let the data sources link to each other
-# (trace -> logs, trace -> metrics, metric exemplar -> trace).
 apiVersion: 1
 
 datasources:
