@@ -1,7 +1,7 @@
 import express from "express";
-import router from "./routes/index.ts";
-import { errorHandler } from "./middlewares/error-handler.middleware.ts";
+import router from "./routes.ts";
 import { notFound } from "./middlewares/not-found.middleware.ts";
+import { errorHandler } from "./middlewares/error-handler.middleware.ts";
 
 export const app = express();
 
