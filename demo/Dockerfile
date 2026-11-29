@@ -17,4 +17,4 @@ COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/dist ./dist
 USER node
 EXPOSE 3000
-CMD ["node", "--experimental-loader=@opentelemetry/instrumentation/hook.mjs", "--import", "./dist/infra/monitoring/otel.js", "dist/main.js"]
+CMD ["node", "--experimental-loader=@opentelemetry/instrumentation/hook.mjs", "--import", "./dist/infra/observability/otel.js", "dist/main.js"]

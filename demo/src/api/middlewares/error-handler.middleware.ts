@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { logger } from "../infra/monitoring/logger.ts";
+import { logger } from "../../infra/observability/logger.ts";
 
 export function errorHandler(err: Error, _req: Request, res: Response, _next: NextFunction): void {
     logger.error({ err }, "Unhandled error");
