@@ -12,14 +12,14 @@ Rastrix is read-only. It explains, you decide.
 
 - Investigates every alert in a time window and returns one report
 - Reads metrics, traces and logs through the Grafana MCP server
-- Learns from your post-mortems and runbooks (RAG with Postgres + pgvector)
+- Learns from your post-mortems and runbooks (RAG with Neo4j: graph + vector search)
 - Works with any model on OpenRouter, using your own API key
 - Runs locally with Docker Compose
 - Includes a demo environment that breaks a sample API on purpose, so you can see the agent in action
 
 ## Built with
 
-TypeScript · LangGraph.js · OpenTelemetry · Grafana LGTM · Postgres + pgvector · Docker
+TypeScript · LangGraph.js · OpenTelemetry · Grafana LGTM · Postgres · Neo4j · Docker
 
 ## Contributing
 
