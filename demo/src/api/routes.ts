@@ -2,16 +2,23 @@ import { Router } from "express";
 import type { Request, Response } from "express";
 import { Scalar } from "@scalar/express-api-reference";
 import { getHealth } from "./controllers/health.controller.ts";
+import type { NotificationController } from "./controllers/notification.controller.ts";
 import { openApiDocument } from "./docs/openapi.ts";
 
-const router = Router();
+export function createRouter(notificationController: NotificationController): Router {
+  const router = Router();
 
-router.get("/health", getHealth);
+  router.get("/health", getHealth);
 
-router.get("/openapi.json", (_req: Request, res: Response) => {
-  res.json(openApiDocument);
-});
+  router.post("/notifications", notificationController.send);
+  router.get("/notifications", notificationController.list);
+  router.get("/notifications/:id", notificationController.getById);
 
-router.use("/docs", Scalar({ url: "/openapi.json" }));
+  router.get("/openapi.json", (_req: Request, res: Response) => {
+    res.json(openApiDocument);
+  });
 
-export default router;
+  router.use("/docs", Scalar({ url: "/openapi.json" }));
+
+  return router;
+}
