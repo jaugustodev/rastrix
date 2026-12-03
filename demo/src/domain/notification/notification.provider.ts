@@ -1,4 +1,4 @@
-import type { Channel } from "./notification.entity.ts";
+import type { Channel, Notification } from "./notification.entity.ts";
 
 export interface NotificationProvider {
     readonly channel: Channel;

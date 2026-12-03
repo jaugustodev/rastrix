@@ -11,3 +11,10 @@ export class InvalidNotificationStateError extends Error {
         this.name = "InvalidNotificationStateError";
     }
 }
+
+export class ProviderNotFoundError extends Error {
+    constructor(channel: string) {
+        super(`No provider registered for channel "${channel}"`);
+        this.name = "ProviderNotFoundError";
+    }
+}
