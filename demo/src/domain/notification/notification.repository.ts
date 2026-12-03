@@ -1,4 +1,4 @@
-import type { Channel, NotificationStatus } from "./notification.entity.ts";
+import type { Channel, Notification, NotificationStatus } from "./notification.entity.ts";
 
 export interface NotificationFilters {
     channel?: Channel | undefined;
