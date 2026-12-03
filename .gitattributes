@@ -1,0 +1,3 @@
+# The demo/ folder holds the real API code, not documentation.
+# Without this, GitHub Linguist skips it and shows no language for the repo.
+demo/** linguist-documentation=false
