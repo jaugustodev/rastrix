@@ -1,8 +1,9 @@
 import { Notification, type CreateNotificationInput } from "../../domain/notification/notification.entity.ts";
 import type { NotificationProviderRegistry } from "../../domain/notification/notification-provider.registry.ts";
 import type { NotificationRepository } from "../../domain/notification/notification.repository.ts";
+import type { SendNotification } from "./notification.use-cases.ts";
 
-export class SendNotificationUseCase {
+export class SendNotificationUseCase implements SendNotification {
   constructor(
     private readonly repository: NotificationRepository,
     private readonly providers: NotificationProviderRegistry,

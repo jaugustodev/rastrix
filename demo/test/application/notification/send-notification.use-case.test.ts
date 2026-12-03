@@ -1,16 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
-import { NotificationProviderRegistry } from "../../../src/domain/notification/notification-provider.registry.ts";
 import {
   InvalidNotificationError,
   ProviderNotFoundError,
 } from "../../../src/domain/notification/notification.errors.ts";
 import type { NotificationProvider } from "../../../src/domain/notification/notification.provider.ts";
+import type { NotificationProviderRegistry } from "../../../src/domain/notification/notification-provider.registry.ts";
 import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
 
 describe("SendNotificationUseCase", () => {
   let repository: InMemoryNotificationRepository;
   let emailProvider: NotificationProvider & { send: ReturnType<typeof vi.fn> };
+  let registry: NotificationProviderRegistry & { get: ReturnType<typeof vi.fn> };
   let useCase: SendNotificationUseCase;
 
   const emailInput = {
@@ -23,11 +24,17 @@ describe("SendNotificationUseCase", () => {
   beforeEach(() => {
     repository = new InMemoryNotificationRepository();
     emailProvider = { channel: "email", send: vi.fn().mockResolvedValue(undefined) };
-    const registry = new NotificationProviderRegistry([emailProvider]);
+    registry = { get: vi.fn().mockReturnValue(emailProvider) };
     useCase = new SendNotificationUseCase(repository, registry);
   });
 
-  it("sends through the provider of the channel and marks the notification as sent", async () => {
+  it("asks the registry for the provider of the notification channel", async () => {
+    await useCase.execute(emailInput);
+
+    expect(registry.get).toHaveBeenCalledWith("email");
+  });
+
+  it("sends through the provider and marks the notification as sent", async () => {
     const notification = await useCase.execute(emailInput);
 
     expect(emailProvider.send).toHaveBeenCalledWith(notification);
@@ -76,7 +83,11 @@ describe("SendNotificationUseCase", () => {
     expect(await repository.findAll({})).toEqual([]);
   });
 
-  it("throws ProviderNotFoundError when no provider handles the channel", async () => {
+  it("lets ProviderNotFoundError propagate and saves nothing", async () => {
+    registry.get.mockImplementation(() => {
+      throw new ProviderNotFoundError("sms");
+    });
+
     await expect(
       useCase.execute({ channel: "sms", recipient: "+5511999999999", message: "Hi" }),
     ).rejects.toThrow(ProviderNotFoundError);
