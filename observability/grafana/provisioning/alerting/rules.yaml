@@ -1,0 +1,85 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: demo-api
+    folder: Rastrix
+    interval: 30s
+    rules:
+      - uid: demo-api-high-5xx-rate
+        title: High HTTP 5xx error rate
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: mimir
+            model:
+              refId: A
+              instant: true
+              # Share of 5xx responses per route over the last 2 minutes
+              expr: >-
+                sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job="rastrix-demo", http_response_status_code=~"5.."}[2m]))
+                /
+                sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job="rastrix-demo"}[2m]))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.05]
+        dashboardUid: rastrix-demo-api
+        panelId: 11
+        # Quiet when the API is idle or the query fails: only real errors fire
+        noDataState: OK
+        execErrState: OK
+        for: 1m
+        labels:
+          severity: critical
+          service: rastrix-demo
+        annotations:
+          summary: "{{ $labels.http_request_method }} {{ $labels.http_route }} is returning 5xx errors ({{ humanizePercentage $values.A.Value }} of requests)"
+          description: "More than 5% of {{ $labels.http_request_method }} {{ $labels.http_route }} requests failed with a 5xx status over the last 2 minutes."
+
+      - uid: demo-api-high-p95-latency
+        title: High HTTP p95 latency
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: mimir
+            model:
+              refId: A
+              instant: true
+              # p95 request duration per route over the last 2 minutes, in seconds
+              expr: >-
+                histogram_quantile(0.95,
+                sum by (le, http_request_method, http_route) (rate(http_server_request_duration_seconds_bucket{job="rastrix-demo"}[2m])))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [1]
+        dashboardUid: rastrix-demo-api
+        panelId: 1
+        noDataState: OK
+        execErrState: OK
+        for: 1m
+        labels:
+          severity: warning
+          service: rastrix-demo
+        annotations:
+          summary: "{{ $labels.http_request_method }} {{ $labels.http_route }} is slow (p95 {{ humanizeDuration $values.A.Value }})"
+          description: "p95 latency of {{ $labels.http_request_method }} {{ $labels.http_route }} is above 1s over the last 2 minutes."

@@ -88,7 +88,7 @@
       "title": "HTTP 5xx error rate by route",
       "gridPos": {
         "h": 8,
-        "w": 24,
+        "w": 12,
         "x": 0,
         "y": 9
       },
@@ -109,6 +109,36 @@
           "refId": "A",
           "expr": "(sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\", http_response_status_code=~\"5..\"}[5m])) or sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\"}[5m])) * 0) / sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\"}[5m]))",
           "legendFormat": "{{http_request_method}} {{http_route}}"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "HTTP 5xx rate by version",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service_version) ((sum by (job, instance) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\", http_response_status_code=~\"5..\"}[2m])) or sum by (job, instance) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\"}[2m])) * 0) * on (job, instance) group_left (service_version) target_info{job=\"rastrix-demo\"}) / sum by (service_version) (sum by (job, instance) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\"}[2m])) * on (job, instance) group_left (service_version) target_info{job=\"rastrix-demo\"})",
+          "legendFormat": "{{service_version}}"
         }
       ]
     },
