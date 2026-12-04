@@ -32,6 +32,10 @@ export class InMemoryNotificationRepository implements NotificationRepository {
     );
   }
 
+  async count(): Promise<number> {
+    return this.#items.size;
+  }
+
   #removeOldest(): void {
     const oldestId = this.#items.keys().next().value;
     if (oldestId !== undefined) {
