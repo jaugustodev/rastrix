@@ -303,6 +303,35 @@
       ]
     },
     {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Process CPU utilization",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(process_cpu_time_seconds_total{job=\"rastrix-demo\"}[1m]))",
+          "legendFormat": "cpu"
+        }
+      ]
+    },
+    {
       "id": 5,
       "type": "logs",
       "title": "Logs",
@@ -310,7 +339,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 48
       },
       "datasource": {
         "type": "loki",
@@ -336,7 +365,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 50
+        "y": 58
       },
       "datasource": {
         "type": "tempo",
