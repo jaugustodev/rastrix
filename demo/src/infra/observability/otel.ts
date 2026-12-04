@@ -28,7 +28,14 @@ const sdk = new NodeSDK({
     }),
   ],
   logRecordProcessors: [new BatchLogRecordProcessor({ exporter: new OTLPLogExporter(exporterOptions) })],
-  instrumentations: [getNodeAutoInstrumentations()],
+  instrumentations: [
+    getNodeAutoInstrumentations({
+      "@opentelemetry/instrumentation-host-metrics": {
+        enabled: true,
+        metricGroups: ["process.cpu", "process.memory"],
+      },
+    }),
+  ],
 });
 
 sdk.start();
