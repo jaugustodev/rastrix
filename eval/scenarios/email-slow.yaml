@@ -1,0 +1,55 @@
+# Answer key for scenario 2: slow API.
+# Used by the evaluation (roadmap Phase 8) to check the agent's report.
+id: email-slow
+title: Email provider is slow
+description: >
+  A new version (v-slow-email) is deployed. Every email send waits about 3 extra seconds at the provider.
+  Requests still succeed, but POST /notifications gets slow. SMS and push keep their normal latency.
+
+trigger:
+  command: bash load/run.sh email-slow
+  app_version: v-slow-email
+  env:
+    FAULT_EMAIL_EXTRA_LATENCY_MS: "3000"
+
+root_cause:
+  summary: The email provider takes about 3 seconds per send since version v-slow-email was deployed.
+  component: email provider (email.send)
+  started_with_deploy: v-slow-email
+  fix: Roll back to v-good, or make the email provider faster (timeout, async sending).
+
+expected_alerts:
+  - alertname: High HTTP p95 latency
+    labels:
+      http_request_method: POST
+      http_route: /notifications
+      severity: warning
+
+expected_evidence:
+  metrics:
+    - query: >-
+        histogram_quantile(0.95, sum by (le, http_request_method, http_route) (rate(http_server_request_duration_seconds_bucket{job="rastrix-demo"}[2m])))
+      expectation: >-
+        p95 of POST /notifications jumps from about 0.25s to above 3s (shows about 4.5s: the histogram has
+        buckets at 2.5s and 5s, so the quantile is interpolated); GET routes stay fast.
+    - query: >-
+        histogram_quantile(0.95, sum by (le, channel) (rate(notification_provider_duration_milliseconds_bucket{job="rastrix-demo"}[2m])))
+      expectation: >-
+        Provider p95 goes above 2.5s (shows about 4.8s, interpolated) for channel="email" only;
+        sms and push stay around 230 ms. The real duration (about 3.1s) is in the traces.
+    - query: sum by (http_response_status_code) (rate(http_server_request_duration_seconds_count{job="rastrix-demo"}[2m]))
+      expectation: No 5xx. Errors do not rise.
+  traces:
+    - span: email.send
+      expectation: email.send spans last about 3 to 3.2 seconds and take almost all of the parent POST /notifications duration.
+    - span: sms.send, push.send
+      expectation: Normal duration (under 200 ms).
+  logs:
+    - query: '{service_name="rastrix-demo"} |= "Email would be sent"'
+      expectation: Emails are still sent; no error logs. Logs alone do not show the problem.
+
+not_the_cause:
+  - Errors: there are no 5xx and no failed notifications.
+  - Node runtime: event loop delay stays low (the wait is async, the process is not blocked).
+  - SMS and push providers.
+  - Database: there is none yet (in-memory storage).

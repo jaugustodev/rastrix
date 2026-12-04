@@ -1,0 +1,57 @@
+# Answer key for scenario 1: many 5xx errors.
+# Used by the evaluation (roadmap Phase 8) to check the agent's report.
+id: sms-outage
+title: SMS provider outage after a bad deploy
+description: >
+  A new version (v-bad-sms) is deployed. From then on, about 80% of SMS sends fail at the provider.
+  POST /notifications returns 502 for those requests. Email and push keep working.
+
+trigger:
+  command: bash load/run.sh sms-outage
+  app_version: v-bad-sms
+  env:
+    FAULT_SMS_FAILURE_RATE: "0.8"
+
+root_cause:
+  summary: The SMS provider is failing for most sends since version v-bad-sms was deployed.
+  component: sms provider (sms.send)
+  started_with_deploy: v-bad-sms
+  fix: Roll back to v-good (or fix the SMS provider integration in v-bad-sms).
+
+expected_alerts:
+  - alertname: High HTTP 5xx error rate
+    labels:
+      http_request_method: POST
+      http_route: /notifications
+      severity: critical
+
+expected_evidence:
+  metrics:
+    - query: >-
+        sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job="rastrix-demo", http_response_status_code=~"5.."}[2m]))
+        / sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job="rastrix-demo"}[2m]))
+      expectation: >-
+        Only POST /notifications has 5xx: about 20 to 27% of its requests (SMS is 1/3 of sends, 80% of those fail).
+        The 2m window makes the value ramp up for about 2 minutes after the deploy.
+    - query: >-
+        sum by (channel) (rate(notifications_processed_total{job="rastrix-demo", status="failed"}[2m]))
+        / sum by (channel) (rate(notifications_processed_total{job="rastrix-demo"}[2m]))
+      expectation: Failure rate is about 80% for channel="sms" and 0 for email and push.
+    - query: http_server_request_duration_seconds_count with target_info join by service_version
+      expectation: All 5xx come from service_version="v-bad-sms"; v-good has none.
+  traces:
+    - span: sms.send
+      expectation: >-
+        Most sms.send spans have status ERROR, message "Injected failure: sms provider unavailable" and an
+        exception event; they are fast (under 1 ms). The parent POST /notifications span returns 502.
+    - span: email.send, push.send
+      expectation: No errors.
+  logs:
+    - query: '{service_name="rastrix-demo"} |= "Notification send failed"'
+      expectation: Error logs with channel=sms and err.message "Injected failure: sms provider unavailable", each with a trace_id.
+
+not_the_cause:
+  - Latency: p95 of POST /notifications does not change (failures are fast).
+  - Node runtime: CPU, memory and event loop stay normal.
+  - Other routes: GET /notifications and GET /notifications/:id have no 5xx.
+  - Email and push providers.

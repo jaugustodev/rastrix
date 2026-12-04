@@ -17,6 +17,17 @@ Rastrix is read-only. It explains, you decide.
 - Runs locally with Docker Compose
 - Includes a demo environment that breaks a sample API on purpose, so you can see the agent in action
 
+## Demo environment
+
+The repo includes what the agent will investigate:
+
+| Folder | What it is |
+|---|---|
+| [`demo/`](demo) | A notifications API (email, SMS, push) instrumented with OpenTelemetry |
+| [`observability/`](observability) | Local Grafana LGTM stack with dashboards, alert rules and an agent webhook stub |
+| [`load/`](load) | k6 traffic and incident scenarios (`sms-outage`, `email-slow`) |
+| [`eval/scenarios/`](eval/scenarios) | Answer key for each scenario: root cause and expected evidence |
+
 ## Built with
 
 TypeScript · LangGraph.js · OpenTelemetry · Grafana LGTM · Postgres · Neo4j · Docker

@@ -58,6 +58,8 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      # Links in alert notifications point here (host port, not the container port)
+      GF_SERVER_ROOT_URL: http://localhost:3001
       # Slack incoming webhook for alerts (set it in observability/.env).
       # When unset, Slack messages go to the agent stub, which logs them.
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-http://agent-stub:8080/slack}
