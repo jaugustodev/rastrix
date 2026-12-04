@@ -1,5 +1,4 @@
 import { metrics as otelMetrics } from "@opentelemetry/api";
-import type { Express } from "express";
 import { createApp } from "./api/app.ts";
 import { NotificationController } from "./api/controllers/notification.controller.ts";
 import { createRouter } from "./api/routes.ts";
@@ -14,11 +13,7 @@ import { EmailProvider } from "./infra/providers/email.provider.ts";
 import { PushProvider } from "./infra/providers/push.provider.ts";
 import { SmsProvider } from "./infra/providers/sms.provider.ts";
 
-export interface Container {
-  app: Express;
-}
-
-export function createContainer(): Container {
+export function createContainer() {
   // Infra: the concrete implementations
   const notificationRepository = new InMemoryNotificationRepository();
   const providerRegistry = new ChannelProviderRegistry([

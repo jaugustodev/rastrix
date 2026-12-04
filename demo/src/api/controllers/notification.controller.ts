@@ -7,13 +7,7 @@ import type {
 } from "../../application/notification/notification.use-cases.ts";
 import { listNotificationsQuerySchema, sendNotificationSchema } from "../schemas/notification.schema.ts";
 
-export interface NotificationHandlers {
-  send: (req: Request, res: Response) => Promise<void>;
-  getById: (req: Request<{ id: string }>, res: Response) => Promise<void>;
-  list: (req: Request, res: Response) => Promise<void>;
-}
-
-export class NotificationController implements NotificationHandlers {
+export class NotificationController {
   constructor(
     private readonly sendNotification: SendNotification,
     private readonly getNotification: GetNotification,
