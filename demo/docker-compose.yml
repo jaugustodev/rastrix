@@ -6,6 +6,16 @@ services:
     environment:
       PORT: 3000
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
+      # Deploy version shown in traces and metrics (service.version)
+      APP_VERSION: ${APP_VERSION:-dev}
+      DEPLOYMENT_ENVIRONMENT: ${DEPLOYMENT_ENVIRONMENT:-local}
+      # Fault injection per channel (see load/README.md). 0 = no fault.
+      FAULT_EMAIL_FAILURE_RATE: ${FAULT_EMAIL_FAILURE_RATE:-0}
+      FAULT_EMAIL_EXTRA_LATENCY_MS: ${FAULT_EMAIL_EXTRA_LATENCY_MS:-0}
+      FAULT_SMS_FAILURE_RATE: ${FAULT_SMS_FAILURE_RATE:-0}
+      FAULT_SMS_EXTRA_LATENCY_MS: ${FAULT_SMS_EXTRA_LATENCY_MS:-0}
+      FAULT_PUSH_FAILURE_RATE: ${FAULT_PUSH_FAILURE_RATE:-0}
+      FAULT_PUSH_EXTRA_LATENCY_MS: ${FAULT_PUSH_EXTRA_LATENCY_MS:-0}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped

@@ -18,7 +18,8 @@ const exporterOptions = { compression: CompressionAlgorithm.GZIP };
 const sdk = new NodeSDK({
   resource: resourceFromAttributes({
     [ATTR_SERVICE_NAME]: process.env.OTEL_SERVICE_NAME ?? "rastrix-demo",
-    [ATTR_SERVICE_VERSION]: "0.1.0",
+    [ATTR_SERVICE_VERSION]: process.env.APP_VERSION ?? "dev",
+    "deployment.environment.name": process.env.DEPLOYMENT_ENVIRONMENT ?? "local",
   }),
   spanProcessors: [new BatchSpanProcessor({ exporter: new OTLPTraceExporter(exporterOptions) })],
   metricReaders: [
