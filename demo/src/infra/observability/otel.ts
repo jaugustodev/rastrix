@@ -10,7 +10,6 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-proto";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-proto";
 import { CompressionAlgorithm } from "@opentelemetry/otlp-exporter-base";
-import { HostMetrics } from "@opentelemetry/host-metrics";
 
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.ERROR);
 
@@ -29,12 +28,17 @@ const sdk = new NodeSDK({
     }),
   ],
   logRecordProcessors: [new BatchLogRecordProcessor({ exporter: new OTLPLogExporter(exporterOptions) })],
-  instrumentations: [getNodeAutoInstrumentations()],
+  instrumentations: [
+    getNodeAutoInstrumentations({
+      "@opentelemetry/instrumentation-host-metrics": {
+        enabled: true,
+        metricGroups: ["process.cpu", "process.memory"],
+      },
+    }),
+  ],
 });
 
 sdk.start();
-
-new HostMetrics({ metricGroups: ["process.cpu"] }).start();
 
 process.on("SIGTERM", async () => {
   await sdk.shutdown();

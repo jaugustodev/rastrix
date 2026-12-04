@@ -332,6 +332,35 @@
       ]
     },
     {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Process memory (RSS)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(process_memory_usage{job=\"rastrix-demo\"})",
+          "legendFormat": "rss"
+        }
+      ]
+    },
+    {
       "id": 5,
       "type": "logs",
       "title": "Logs",
