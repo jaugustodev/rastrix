@@ -2,10 +2,10 @@ import { Router } from "express";
 import type { Request, Response } from "express";
 import { Scalar } from "@scalar/express-api-reference";
 import { getHealth } from "./controllers/health.controller.ts";
-import type { NotificationController } from "./controllers/notification.controller.ts";
+import type { NotificationHandlers } from "./controllers/notification.controller.ts";
 import { openApiDocument } from "./docs/openapi.ts";
 
-export function createRouter(notificationController: NotificationController): Router {
+export function createRouter(notificationController: NotificationHandlers): Router {
   const router = Router();
 
   router.get("/health", getHealth);

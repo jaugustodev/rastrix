@@ -98,6 +98,39 @@ describe("InMemoryNotificationRepository", () => {
     });
   });
 
+  describe("count", () => {
+    it("returns 0 when nothing was saved", async () => {
+      expect(await repository.count()).toBe(0);
+    });
+
+    it("returns how many notifications are stored", async () => {
+      await repository.save(makeEmail());
+      await repository.save(makeSms());
+
+      expect(await repository.count()).toBe(2);
+    });
+
+    it("does not count an updated notification twice", async () => {
+      const notification = makeEmail();
+      await repository.save(notification);
+
+      notification.markAsSent();
+      await repository.save(notification);
+
+      expect(await repository.count()).toBe(1);
+    });
+
+    it("never goes above the max size", async () => {
+      const smallRepository = new InMemoryNotificationRepository(2);
+
+      await smallRepository.save(makeEmail("first@example.com"));
+      await smallRepository.save(makeEmail("second@example.com"));
+      await smallRepository.save(makeEmail("third@example.com"));
+
+      expect(await smallRepository.count()).toBe(2);
+    });
+  });
+
   describe("max size", () => {
     it("removes the oldest notification when the limit is reached", async () => {
       const smallRepository = new InMemoryNotificationRepository(2);

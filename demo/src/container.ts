@@ -1,3 +1,4 @@
+import { metrics as otelMetrics } from "@opentelemetry/api";
 import type { Express } from "express";
 import { createApp } from "./api/app.ts";
 import { NotificationController } from "./api/controllers/notification.controller.ts";
@@ -6,6 +7,7 @@ import { GetNotificationUseCase } from "./application/notification/get-notificat
 import { ListNotificationsUseCase } from "./application/notification/list-notifications.use-case.ts";
 import { SendNotificationUseCase } from "./application/notification/send-notification.use-case.ts";
 import { logger } from "./infra/observability/logger.ts";
+import { OtelMetrics } from "./infra/observability/otel-metrics.ts";
 import { InMemoryNotificationRepository } from "./infra/persistence/in-memory-notification.repository.ts";
 import { ChannelProviderRegistry } from "./infra/providers/channel-provider.registry.ts";
 import { EmailProvider } from "./infra/providers/email.provider.ts";
@@ -25,8 +27,15 @@ export function createContainer(): Container {
     new PushProvider(logger),
   ]);
 
+  const metrics = new OtelMetrics(otelMetrics.getMeter("rastrix-demo"), notificationRepository);
+
   // Application: use cases receive the infra through their interfaces
-  const sendNotification = new SendNotificationUseCase(notificationRepository, providerRegistry);
+  const sendNotification = new SendNotificationUseCase(
+    notificationRepository,
+    providerRegistry,
+    metrics,
+    logger,
+  );
   const getNotification = new GetNotificationUseCase(notificationRepository);
   const listNotifications = new ListNotificationsUseCase(notificationRepository);
 

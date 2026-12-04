@@ -6,7 +6,7 @@ import { PushProvider } from "../../../src/infra/providers/push.provider.ts";
 import { simulateLatency } from "../../../src/infra/providers/fake-provider.utils.ts";
 
 function makeLogger() {
-  return { info: vi.fn() };
+  return { info: vi.fn(), error: vi.fn() };
 }
 
 afterEach(() => {

@@ -70,6 +70,121 @@
       ]
     },
     {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Notifications by channel and status",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (channel, status) (rate(notifications_processed_total{job=\"rastrix-demo\"}[5m]))",
+          "legendFormat": "{{channel}} {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Notification failure rate by channel",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo\", status=\"failed\"}[5m])) or sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo\"}[5m])) * 0) / sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo\"}[5m]))",
+          "legendFormat": "{{channel}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Provider p95 latency by channel",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, channel) (rate(notification_provider_duration_milliseconds_bucket{job=\"rastrix-demo\"}[5m])))",
+          "legendFormat": "{{channel}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Notifications stored",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(notifications_stored{job=\"rastrix-demo\"})",
+          "legendFormat": "stored"
+        }
+      ]
+    },
+    {
       "id": 5,
       "type": "logs",
       "title": "Logs",
@@ -77,7 +192,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 8
+        "y": 24
       },
       "datasource": {
         "type": "loki",
@@ -103,7 +218,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 34
       },
       "datasource": {
         "type": "tempo",

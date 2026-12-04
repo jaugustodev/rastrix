@@ -1,3 +1,5 @@
+import { CHANNELS, NOTIFICATION_STATUSES } from "../../domain/notification/notification.entity.ts";
+
 const jsonContent = (ref: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${ref}` } },
 });
@@ -145,11 +147,11 @@ export const openApiDocument = {
       },
       Channel: {
         type: "string",
-        enum: ["email", "sms", "push"],
+        enum: CHANNELS,
       },
       NotificationStatus: {
         type: "string",
-        enum: ["pending", "sent", "failed"],
+        enum: NOTIFICATION_STATUSES,
       },
       SendEmailRequest: {
         type: "object",
