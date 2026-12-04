@@ -1,9 +1,10 @@
 import express from "express";
 import type { Express, Router } from "express";
 import { notFound } from "./middlewares/not-found.middleware.ts";
-import { createErrorHandler, type ErrorLogger } from "./middlewares/error-handler.middleware.ts";
+import type { Logger } from "../shared/observability/logger.ts";
+import { createErrorHandler } from "./middlewares/error-handler.middleware.ts";
 
-export function createApp(router: Router, logger: ErrorLogger): Express {
+export function createApp(router: Router, logger: Logger): Express {
   const app = express();
 
   app.use(express.json());

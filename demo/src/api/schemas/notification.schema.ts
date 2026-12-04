@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHANNELS, NOTIFICATION_STATUSES } from "../../domain/notification/notification.entity.ts";
 
 const message = z.string().trim().min(1).max(1000);
 
@@ -22,6 +23,6 @@ export const sendNotificationSchema = z.discriminatedUnion("channel", [
 ]);
 
 export const listNotificationsQuerySchema = z.object({
-  channel: z.enum(["email", "sms", "push"]).optional(),
-  status: z.enum(["pending", "sent", "failed"]).optional(),
+  channel: z.enum(CHANNELS).optional(),
+  status: z.enum(NOTIFICATION_STATUSES).optional(),
 });

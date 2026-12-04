@@ -7,7 +7,7 @@ import {
 } from "../../src/domain/notification/notification.errors.ts";
 
 function handle(err: Error) {
-  const logger = { error: vi.fn() };
+  const logger = { info: vi.fn(), error: vi.fn() };
   const res = { status: vi.fn(), json: vi.fn() };
   res.status.mockReturnValue(res);
 

@@ -1,12 +1,13 @@
 import type { Channel, Notification } from "../../domain/notification/notification.entity.ts";
 import type { NotificationProvider } from "../../domain/notification/notification.provider.ts";
-import { simulateLatency, type ProviderLogger } from "./fake-provider.utils.ts";
+import type { Logger } from "../../shared/observability/logger.ts";
+import { simulateLatency } from "./fake-provider.utils.ts";
 
 export class SmsProvider implements NotificationProvider {
   readonly channel: Channel = "sms";
 
   constructor(
-    private readonly logger: ProviderLogger,
+    private readonly logger: Logger,
     private readonly maxLatencyMs = 200,
   ) {}
 

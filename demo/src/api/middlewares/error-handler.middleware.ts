@@ -1,13 +1,11 @@
 import type { ErrorRequestHandler } from "express";
-import type { Logger } from "pino";
+import type { Logger } from "../../shared/observability/logger.ts";
 import {
     InvalidNotificationError,
     NotificationNotFoundError,
 } from "../../domain/notification/notification.errors.ts";
 
-export type ErrorLogger = Pick<Logger, "error">;
-
-export function createErrorHandler(logger: ErrorLogger): ErrorRequestHandler {
+export function createErrorHandler(logger: Logger): ErrorRequestHandler {
     return (err, _req, res, _next) => {
         if (err instanceof InvalidNotificationError) {
             res.status(400).json({ error: err.message });
