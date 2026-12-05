@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
+import type { Counter, Histogram } from "@opentelemetry/api";
+import type { Logger } from "../../../src/shared/observability/logger.ts";
 import type { Metrics } from "../../../src/shared/observability/metrics.ts";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
 import {
@@ -14,10 +16,10 @@ describe("SendNotificationUseCase", () => {
   let emailProvider: NotificationProvider & { send: ReturnType<typeof vi.fn> };
   let registry: NotificationProviderRegistry & { get: ReturnType<typeof vi.fn> };
   let metrics: Metrics & {
-    notificationsProcessed: { add: ReturnType<typeof vi.fn> };
-    notificationProviderDuration: { record: ReturnType<typeof vi.fn> };
+    notificationsProcessed: { add: Mock<Counter["add"]> };
+    notificationProviderDuration: { record: Mock<Histogram["record"]> };
   };
-  let logger: { info: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
+  let logger: { info: Mock<Logger["info"]>; error: Mock<Logger["error"]> };
   let useCase: SendNotificationUseCase;
 
   const emailInput = {
@@ -32,10 +34,10 @@ describe("SendNotificationUseCase", () => {
     emailProvider = { channel: "email", send: vi.fn().mockResolvedValue(undefined) };
     registry = { get: vi.fn().mockReturnValue(emailProvider) };
     metrics = {
-      notificationsProcessed: { add: vi.fn() },
-      notificationProviderDuration: { record: vi.fn() },
+      notificationsProcessed: { add: vi.fn<Counter["add"]>() },
+      notificationProviderDuration: { record: vi.fn<Histogram["record"]>() },
     };
-    logger = { info: vi.fn(), error: vi.fn() };
+    logger = { info: vi.fn<Logger["info"]>(), error: vi.fn<Logger["error"]>() };
     useCase = new SendNotificationUseCase(repository, registry, metrics, logger);
   });
 

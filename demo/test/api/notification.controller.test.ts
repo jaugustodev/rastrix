@@ -44,7 +44,7 @@ describe("NotificationController", () => {
     app.post("/notifications", controller.send);
     app.get("/notifications", controller.list);
     app.get("/notifications/:id", controller.getById);
-    app.use(createErrorHandler({ error: vi.fn() }));
+    app.use(createErrorHandler({ info: vi.fn(), error: vi.fn() }));
   });
 
   describe("POST /notifications", () => {

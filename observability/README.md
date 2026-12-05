@@ -51,7 +51,7 @@ npm run dev                 # local: sends to http://localhost:4318
 docker compose up --build   # container: sends to http://host.docker.internal:4318
 ```
 
-Call `curl localhost:3000/health` a few times, then open the **Rastrix Demo API** dashboard in Grafana (provisioned from `grafana/dashboards/`). Metrics are exported every 5s (`OTEL_METRIC_EXPORT_INTERVAL`).
+Call `curl localhost:3000/notifications` a few times, then open the **Rastrix Demo API** dashboard in Grafana (provisioned from `grafana/dashboards/`). Metrics are exported every 5s (`OTEL_METRIC_EXPORT_INTERVAL`).
 
 ## Stop
 
