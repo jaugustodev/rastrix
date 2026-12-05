@@ -6,10 +6,10 @@
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
-    "dev": "tsx watch --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import ./src/infra/observability/otel.ts src/main.ts",
-    "dev:debug": "tsx watch --inspect --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import ./src/infra/observability/otel.ts src/main.ts",
+    "dev": "tsx watch --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
+    "dev:debug": "tsx watch --inspect --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
     "build": "tsc",
-    "start": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import ./dist/infra/observability/otel.js dist/main.js",
+    "start": "node --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -49,6 +49,7 @@
     "@opentelemetry/semantic-conventions": "^1.45.0",
     "@scalar/express-api-reference": "^0.10.43",
     "express": "^5.3.0",
+    "import-in-the-middle": "^3.7.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
