@@ -1,0 +1,19 @@
+import type { Request, Response } from "express";
+import { z } from "zod";
+import type { SendChatMessage } from "../../application/chat/chat.use-cases.ts";
+import { sendChatMessageSchema } from "../schemas/chat.schema.ts";
+
+export class ChatController {
+  constructor(private readonly sendChatMessageUseCase: SendChatMessage) {}
+
+  send = async (req: Request, res: Response): Promise<void> => {
+    const result = sendChatMessageSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ error: "Invalid request", details: z.flattenError(result.error) });
+      return;
+    }
+
+    const answer = await this.sendChatMessageUseCase.execute(result.data.messages);
+    res.json(answer);
+  };
+}

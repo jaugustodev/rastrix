@@ -13,19 +13,6 @@ export const openApiDocument = {
       "Sample API that breaks on purpose, so the Rastrix agent can find the root cause of incidents.",
   },
   paths: {
-    "/health": {
-      get: {
-        summary: "Health check",
-        description: "Returns ok when the API is running.",
-        tags: ["Health"],
-        responses: {
-          "200": {
-            description: "The API is up.",
-            content: jsonContent("HealthResponse"),
-          },
-        },
-      },
-    },
     "/notifications": {
       post: {
         summary: "Send a notification",
@@ -113,13 +100,6 @@ export const openApiDocument = {
   },
   components: {
     schemas: {
-      HealthResponse: {
-        type: "object",
-        properties: {
-          status: { type: "string", enum: ["ok"], example: "ok" },
-        },
-        required: ["status"],
-      },
       ErrorResponse: {
         type: "object",
         properties: {
