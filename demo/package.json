@@ -14,15 +14,6 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "keywords": [
-    "rastrix",
-    "demo",
-    "express",
-    "typescript",
-    "incident",
-    "root-cause-analysis",
-    "observability"
-  ],
   "author": "João Augusto",
   "license": "MIT",
   "repository": {
