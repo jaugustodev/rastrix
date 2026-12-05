@@ -6,11 +6,11 @@ import { OtelMetrics } from "../../../src/infra/observability/otel-metrics.ts";
 describe("OtelMetrics", () => {
   const counter = { add: vi.fn() };
   const histogram = { record: vi.fn() };
-  const gauge = { addCallback: vi.fn() };
+  const upDownCounter = { addCallback: vi.fn() };
   const meter = {
     createCounter: vi.fn(),
     createHistogram: vi.fn(),
-    createObservableGauge: vi.fn(),
+    createObservableUpDownCounter: vi.fn(),
   };
   const repository = { count: vi.fn() };
   let metrics: OtelMetrics;
@@ -18,14 +18,16 @@ describe("OtelMetrics", () => {
   beforeEach(() => {
     meter.createCounter.mockReturnValue(counter);
     meter.createHistogram.mockReturnValue(histogram);
-    meter.createObservableGauge.mockReturnValue(gauge);
+    meter.createObservableUpDownCounter.mockReturnValue(upDownCounter);
     repository.count.mockResolvedValue(42);
 
     metrics = new OtelMetrics(meter as unknown as Meter, repository as unknown as NotificationRepository);
   });
 
   it("creates the notifications.processed counter", () => {
-    expect(meter.createCounter).toHaveBeenCalledWith("notifications.processed");
+    expect(meter.createCounter).toHaveBeenCalledWith("notifications.processed", {
+      unit: "{notification}",
+    });
     expect(metrics.notificationsProcessed).toBe(counter);
   });
 
@@ -34,10 +36,12 @@ describe("OtelMetrics", () => {
     expect(metrics.notificationProviderDuration).toBe(histogram);
   });
 
-  it("creates the notifications.stored gauge that reads the repository count", async () => {
-    expect(meter.createObservableGauge).toHaveBeenCalledWith("notifications.stored");
+  it("creates the notifications.stored up-down counter that reads the repository count", async () => {
+    expect(meter.createObservableUpDownCounter).toHaveBeenCalledWith("notifications.stored", {
+      unit: "{notification}",
+    });
 
-    const callback = gauge.addCallback.mock.calls[0]?.[0] as ObservableCallback;
+    const callback = upDownCounter.addCallback.mock.calls[0]?.[0] as ObservableCallback;
     const result = { observe: vi.fn() };
     await callback(result);
 

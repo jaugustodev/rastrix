@@ -7,13 +7,19 @@ export class OtelMetrics implements Metrics {
   readonly notificationProviderDuration: Histogram;
 
   constructor(meter: Meter, repository: NotificationRepository) {
-    this.notificationsProcessed = meter.createCounter("notifications.processed");
+    this.notificationsProcessed = meter.createCounter("notifications.processed", {
+      unit: "{notification}",
+    });
     this.notificationProviderDuration = meter.createHistogram("notification.provider.duration", {
       unit: "ms",
     });
 
-    meter.createObservableGauge("notifications.stored").addCallback(async (result) => {
-      result.observe(await repository.count());
-    });
+    // Additive count (can go up and down), so UpDownCounter rather than Gauge.
+    // The name is kept so the existing Grafana queries (notifications_stored) still match.
+    meter
+      .createObservableUpDownCounter("notifications.stored", { unit: "{notification}" })
+      .addCallback(async (result) => {
+        result.observe(await repository.count());
+      });
   }
 }
