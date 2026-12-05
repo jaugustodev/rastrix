@@ -1,0 +1,124 @@
+import { CHAT_ROLES } from "../../domain/chat/chat-message.entity.ts";
+
+const jsonContent = (ref: string) => ({
+  "application/json": { schema: { $ref: `#/components/schemas/${ref}` } },
+});
+
+export const openApiDocument = {
+  openapi: "3.1.0",
+  info: {
+    title: "Rastrix Agent API",
+    version: "0.1.0",
+    description:
+      "Rastrix agent: connects LLMs to observability data, knowledge base and team tools to find the root cause of incidents.",
+  },
+  paths: {
+    "/chat": {
+      post: {
+        summary: "Send a chat message",
+        description:
+          "Sends the conversation to the chat model and returns its answer. " +
+          "The last message must be from the user. When there is no system message, the default system prompt is added.",
+        tags: ["Chat"],
+        requestBody: {
+          required: true,
+          content: jsonContent("SendChatMessageRequest"),
+        },
+        responses: {
+          "200": {
+            description: "The answer of the chat model.",
+            content: jsonContent("ChatAnswer"),
+          },
+          "400": {
+            description: "The request body is invalid, or the last message is not from the user.",
+            content: {
+              "application/json": {
+                schema: {
+                  oneOf: [
+                    { $ref: "#/components/schemas/ValidationErrorResponse" },
+                    { $ref: "#/components/schemas/ErrorResponse" },
+                  ],
+                },
+              },
+            },
+          },
+          "502": {
+            description: "The chat model failed.",
+            content: jsonContent("ErrorResponse"),
+          },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      ErrorResponse: {
+        type: "object",
+        properties: {
+          error: { type: "string", example: "The last message must be from the user" },
+        },
+        required: ["error"],
+      },
+      ValidationErrorResponse: {
+        type: "object",
+        properties: {
+          error: { type: "string", example: "Invalid request" },
+          details: {
+            type: "object",
+            properties: {
+              formErrors: { type: "array", items: { type: "string" } },
+              fieldErrors: {
+                type: "object",
+                additionalProperties: { type: "array", items: { type: "string" } },
+                example: { messages: ["Too small: expected array to have >=1 items"] },
+              },
+            },
+          },
+        },
+        required: ["error", "details"],
+      },
+      ChatRole: {
+        type: "string",
+        enum: CHAT_ROLES,
+      },
+      ChatMessageInput: {
+        type: "object",
+        properties: {
+          role: { $ref: "#/components/schemas/ChatRole" },
+          content: {
+            type: "string",
+            minLength: 1,
+            maxLength: 10_000,
+            example: "Why is the p95 latency of the checkout service high?",
+          },
+        },
+        required: ["role", "content"],
+      },
+      SendChatMessageRequest: {
+        type: "object",
+        properties: {
+          messages: {
+            type: "array",
+            minItems: 1,
+            maxItems: 50,
+            items: { $ref: "#/components/schemas/ChatMessageInput" },
+          },
+        },
+        required: ["messages"],
+      },
+      ChatAnswer: {
+        type: "object",
+        properties: {
+          role: { type: "string", const: "assistant" },
+          content: { type: "string", example: "The p95 latency went up after the last deploy..." },
+          model: {
+            type: "string",
+            description: "The model that wrote the answer.",
+            example: "openrouter/free",
+          },
+        },
+        required: ["role", "content"],
+      },
+    },
+  },
+};

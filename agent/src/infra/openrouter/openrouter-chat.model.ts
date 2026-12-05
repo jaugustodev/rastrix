@@ -38,7 +38,8 @@ export class OpenRouterChatModel implements ChatModel {
                 chatRequest: {
                     models: this.config.models,
                     messages: messages.map(({ role, content }) => ({ role, content })),
-                    temperature: this.config.maxTokens,
+                    temperature: this.config.temperature,
+                    maxCompletionTokens: this.config.maxTokens,
                     provider: this.config.provider,
                     stream: false
                 }

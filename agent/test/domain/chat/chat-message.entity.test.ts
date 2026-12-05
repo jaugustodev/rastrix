@@ -9,6 +9,7 @@ describe("ChatMessage", () => {
 
       expect(message.role).toBe("user");
       expect(message.content).toBe("What is p95 latency?");
+      expect(message.model).toBeUndefined();
     });
 
     it("accepts every chat role", () => {
@@ -19,6 +20,22 @@ describe("ChatMessage", () => {
       expect(system.role).toBe("system");
       expect(user.role).toBe("user");
       expect(assistant.role).toBe("assistant");
+    });
+
+    it("keeps the model that wrote an assistant message", () => {
+      const message = ChatMessage.create({
+        role: "assistant",
+        content: "Hello!",
+        model: "google/gemma-4-31b-it:free",
+      });
+
+      expect(message.model).toBe("google/gemma-4-31b-it:free");
+    });
+
+    it("rejects a model on a message that is not from the assistant", () => {
+      expect(() =>
+        ChatMessage.create({ role: "user", content: "Hi", model: "google/gemma-4-31b-it:free" }),
+      ).toThrow("Only assistant messages can have a model");
     });
 
     it("rejects empty content", () => {
@@ -35,16 +52,24 @@ describe("ChatMessage", () => {
   });
 
   describe("toJSON", () => {
-    it("returns the format OpenRouter expects", () => {
-      const message = ChatMessage.create({ role: "user", content: "Hi" });
+    it("returns role, content and model", () => {
+      const message = ChatMessage.create({
+        role: "assistant",
+        content: "Hello!",
+        model: "google/gemma-4-31b-it:free",
+      });
 
-      expect(message.toJSON()).toEqual({ role: "user", content: "Hi" });
+      expect(message.toJSON()).toEqual({
+        role: "assistant",
+        content: "Hello!",
+        model: "google/gemma-4-31b-it:free",
+      });
     });
 
-    it("is used by JSON.stringify", () => {
-      const message = ChatMessage.create({ role: "assistant", content: "Hello!" });
+    it("leaves the model out of the JSON when there is none", () => {
+      const message = ChatMessage.create({ role: "user", content: "Hi" });
 
-      expect(JSON.stringify([message])).toBe('[{"role":"assistant","content":"Hello!"}]');
+      expect(JSON.stringify([message])).toBe('[{"role":"user","content":"Hi"}]');
     });
   });
 });
