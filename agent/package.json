@@ -2,7 +2,7 @@
   "name": "rastrix-agent",
   "version": "0.1.0",
   "private": true,
-"description": "Rastrix agent: connects LLMs to observability data, knowledge base and team tools to find the root cause of incidents.",
+  "description": "Rastrix agent: connects LLMs to observability data, knowledge base and team tools to find the root cause of incidents.",
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
@@ -19,7 +19,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jaugustodev/rastrix.git",
-    "directory": "demo"
+    "directory": "agent"
   },
   "homepage": "https://github.com/jaugustodev/rastrix#readme",
   "bugs": {
