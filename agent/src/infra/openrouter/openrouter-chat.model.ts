@@ -6,10 +6,10 @@ import type { ChatResult } from "@openrouter/sdk/models";
 import { ChatModelError } from "../../domain/chat/chat.errors.ts";
 
 export class OpenRouterChatModel implements ChatModel {
-    constructor(
-        private readonly client: OpenRouter,
-        private readonly config: OpenRouterConfig
-    ) {} 
+  constructor(
+    private readonly client: OpenRouter,
+    private readonly config: OpenRouterConfig,
+  ) {}
 
   async complete(messages: ChatMessage[]): Promise<ChatMessage> {
     const response = await this.#send(messages);
@@ -29,24 +29,30 @@ export class OpenRouterChatModel implements ChatModel {
       throw new ChatModelError("OpenRouter returned an empty answer");
     }
 
-    return ChatMessage.create({ role: "assistant", content, model: response.model });
+    return ChatMessage.create({
+      role: "assistant",
+      content,
+      model: response.model,
+    });
   }
 
-    async #send(messages: ChatMessage[]): Promise<ChatResult> {
-        try {
-            return await this.client.chat.send({
-                chatRequest: {
-                    models: this.config.models,
-                    messages: messages.map(({ role, content }) => ({ role, content })),
-                    temperature: this.config.temperature,
-                    maxCompletionTokens: this.config.maxTokens,
-                    provider: this.config.provider,
-                    stream: false
-                }
-            });
-        } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            throw new ChatModelError(message);
-        }
+  async #send(messages: ChatMessage[]): Promise<ChatResult> {
+    try {
+      return await this.client.chat.send({
+        chatRequest: {
+          models: this.config.models,
+          messages: messages.map(({ role, content }) => ({ role, content })),
+          temperature: this.config.temperature,
+          maxCompletionTokens: this.config.maxTokens,
+          provider: this.config.provider,
+          stream: false,
+        },
+      }, {
+        retryCodes: ["429", "5XX"],
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new ChatModelError(message);
     }
+  }
 }

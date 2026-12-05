@@ -54,6 +54,8 @@ describe("OpenRouterChatModel", () => {
         provider: { sort: { by: "throughput", partition: "none" } },
         stream: false,
       },
+    }, {
+      retryCodes: ["429", "5XX"],
     });
   });
 

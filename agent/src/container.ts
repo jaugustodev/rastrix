@@ -18,21 +18,25 @@ export function createContainer(config: Config = defaultConfig): Container {
     apiKey: config.openRouter.apiKey,
     httpReferer: config.openRouter.httpReferer,
     appTitle: config.openRouter.appTitle,
+    // Retry failed calls, waiting a bit longer each time
     retryConfig: {
       strategy: "backoff",
       backoff: {
-        initialInterval: 500,
-        maxInterval: 5_000,
-        exponent: 1.5,
-        maxElapsedTime: 15_000,
+        initialInterval: 500, // first wait: 0.5s
+        maxInterval: 5_000, // longest wait: 5s
+        exponent: 1.5, // how fast the wait grows
+        maxElapsedTime: 15_000, // give up after 15s
       },
-      retryConnectionErrors: true,
+      retryConnectionErrors: true, // also retry network errors
     },
   });
   const chatModel = new OpenRouterChatModel(openRouter, config.openRouter);
 
   // Application: the use case receives the infra through its interface
-  const sendChatMessage = new SendChatMessageUseCase(chatModel, config.chat.systemPrompt);
+  const sendChatMessage = new SendChatMessageUseCase(
+    chatModel,
+    config.chat.systemPrompt,
+  );
 
   // API: the controller receives the use case through its interface
   const chatController = new ChatController(sendChatMessage);
