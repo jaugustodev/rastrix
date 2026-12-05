@@ -4,3 +4,10 @@ export class InvalidChatMessageError extends Error {
     this.name = "InvalidChatMessageError";
   }
 }
+
+export class ChatModelError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ChatModelError";
+  }
+}
