@@ -27,20 +27,6 @@ describe("SendChatMessageUseCase", () => {
     ]);
   });
 
-  it("keeps the caller's system message instead of adding the default one", async () => {
-    chatModel.complete.mockResolvedValue(ChatMessage.create({ role: "assistant", content: "Ok" }));
-
-    await useCase.execute([
-      { role: "system", content: "Answer only with yes or no." },
-      { role: "user", content: "Is p95 a percentile?" },
-    ]);
-
-    expect(chatModel.complete).toHaveBeenCalledWith([
-      ChatMessage.create({ role: "system", content: "Answer only with yes or no." }),
-      ChatMessage.create({ role: "user", content: "Is p95 a percentile?" }),
-    ]);
-  });
-
   it("turns every input into a ChatMessage before calling the model", async () => {
     chatModel.complete.mockResolvedValue(ChatMessage.create({ role: "assistant", content: "Hi" }));
 

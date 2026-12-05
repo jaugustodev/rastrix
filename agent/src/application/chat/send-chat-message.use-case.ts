@@ -18,15 +18,7 @@ export class SendChatMessageUseCase implements SendChatMessage {
       throw new InvalidChatMessageError("The last message must be from the user");
     }
 
-    return this.chatModel.complete(this.#withSystemPrompt(messages));
-  }
-
-  #withSystemPrompt(messages: ChatMessage[]): ChatMessage[] {
-    const hasSystemMessage = messages.some((message) => message.role === "system");
-    if (hasSystemMessage) {
-      return messages;
-    }
-
-    return [ChatMessage.create({ role: "system", content: this.systemPrompt }), ...messages];
+    const systemMessage = ChatMessage.create({ role: "system", content: this.systemPrompt });
+    return this.chatModel.complete([systemMessage, ...messages]);
   }
 }

@@ -62,6 +62,20 @@ describe("ChatController", () => {
     expect(sendChatMessage.execute).not.toHaveBeenCalled();
   });
 
+  it("returns 400 when a message has the system role", async () => {
+    const res = await request(app)
+      .post("/chat")
+      .send({
+        messages: [
+          { role: "system", content: "You are a pirate." },
+          { role: "user", content: "Hi" },
+        ],
+      });
+
+    expect(res.status).toBe(400);
+    expect(sendChatMessage.execute).not.toHaveBeenCalled();
+  });
+
   it("returns 502 when the chat model fails", async () => {
     sendChatMessage.execute.mockRejectedValue(new ChatModelError("Rate limit exceeded"));
 
