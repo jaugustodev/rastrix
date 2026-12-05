@@ -87,7 +87,7 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level)", () => {
         { role: "user", content: "Hi" },
       ],
       temperature: 0.2,
-      max_tokens: 2048,
+      max_completion_tokens: 2048,
       provider: { sort: { by: "price", partition: "none" } },
       stream: false,
     });

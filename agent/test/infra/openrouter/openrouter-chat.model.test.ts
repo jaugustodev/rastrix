@@ -50,7 +50,7 @@ describe("OpenRouterChatModel", () => {
           { role: "user", content: "What is p95 latency?" },
         ],
         temperature: 0.2,
-        maxTokens: 512,
+        maxCompletionTokens: 512,
         provider: { sort: { by: "throughput", partition: "none" } },
         stream: false,
       },

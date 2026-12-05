@@ -38,6 +38,6 @@ describe("errorHandler", () => {
 
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({ error: "Internal server error" });
-    expect(logger.error).toHaveBeenCalledWith("Unhandled error:", err);
+    expect(logger.error).toHaveBeenCalledWith({ err }, "Unhandled error");
   });
 });
