@@ -30,7 +30,7 @@ export function createContainer(config: Config = defaultConfig): Container {
       retryConnectionErrors: true, // also retry network errors
     },
   });
-  const chatModel = new OpenRouterChatModel(openRouter, config.openRouter);
+  const chatModel = new OpenRouterChatModel(openRouter, config.openRouter, console);
 
   // Application: the use case receives the infra through its interface
   const sendChatMessage = new SendChatMessageUseCase(
