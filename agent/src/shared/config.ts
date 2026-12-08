@@ -43,13 +43,23 @@ export const config: Config = {
     httpReferer: "https://github.com/jaugustodev/rastrix",
     appTitle: "Rastrix",
     models,
-    temperature: 0.2,
-    maxTokens: 2048,
+    temperature: 1.0,
+    maxTokens: 8192, // Reasoning + answer. The reasoning alone can use thousands of tokens.
+    // Rules for picking the provider (the company that runs the model).
     provider: {
-      sort: {
-        by: "throughput",
-        partition: "none",
-      },
+      // Among the providers of the same model, which one comes first:
+      // "throughput" = fastest to write the answer, "latency" = fastest to start, "price" = cheapest.
+      sort: "throughput",
+      // Only providers that support every parameter we send (temperature, max tokens, tools...).
+      // Without it, a provider can ignore a parameter without telling us.
+      requireParameters: true,
+      // If a provider fails, try another provider of the same model.
+      allowFallbacks: true,
+      // "deny": skip providers that train on our prompts (they may still store them).
+      // "allow": accept them too. Most free models need it. Use only with demo data.
+      dataCollection: "allow",
+      // true: only providers that store nothing (Zero Data Retention). Stricter than dataCollection.
+      zdr: false,
     },
   },
 };

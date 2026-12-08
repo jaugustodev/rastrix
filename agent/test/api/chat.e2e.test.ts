@@ -86,14 +86,14 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level)", () => {
         { role: "system", content: "You are Rastrix." },
         { role: "user", content: "Hi" },
       ],
-      temperature: 0.2,
-      max_completion_tokens: 2048,
+      temperature: testConfig.openRouter.temperature,
+      max_completion_tokens: testConfig.openRouter.maxTokens,
       provider: { sort: { by: "price", partition: "none" } },
       stream: false,
     });
   });
 
-  it("returns 502 with OpenRouter's message when the API key is invalid", async () => {
+  it("returns 502 telling the user to check the key when the API key is invalid", async () => {
     fakeOpenRouter(401, { error: { code: 401, message: "No auth credentials found" } });
     const { app } = createContainer(testConfig);
 
@@ -102,7 +102,9 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level)", () => {
       .send({ messages: [{ role: "user", content: "Hi" }] });
 
     expect(res.status).toBe(502);
-    expect(res.body).toEqual({ error: "No auth credentials found" });
+    expect(res.body).toEqual({
+      error: "Invalid OpenRouter API key. Check OPENROUTER_API_KEY in agent/.env.",
+    });
   });
 
   it("returns 400 when the last message is not from the user", async () => {
