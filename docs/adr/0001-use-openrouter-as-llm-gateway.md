@@ -24,7 +24,7 @@ The provider stays behind the `ChatModel` port (`agent/src/domain/chat/chat-mode
 Key integration choices:
 
 - **Ordered model fallback:** `CHAT_MODELS` defines up to 3 models (OpenRouter's limit). OpenRouter tries them in order and falls back across providers within each model (`allowFallbacks: true`, sorted by `throughput` and requiring parameter support).
-- **Single credential:** Only `OPENROUTER_API_KEY` is required. The default model is `openrouter/free` (with free reasoning models in `.env.example`).
+- **Single credential:** Only `OPENROUTER_API_KEY` is required.
 - **Usage visibility:** Every call logs the answering model, token breakdown (prompt, completion, reasoning) and cost in USD.
 - **Data policy:** Currently configured with `dataCollection: "allow"` and `zdr: false` so free models work with demo data. Both can be tightened (`dataCollection: "deny"`, `zdr: true`) for sensitive data.
 
