@@ -2,9 +2,12 @@ import { OpenRouter } from "@openrouter/sdk";
 import type { Express } from "express";
 import { createApp } from "./api/app.ts";
 import { ChatController } from "./api/controllers/chat.controller.ts";
+import { EmbeddingController } from "./api/controllers/embedding.controller.ts";
 import { createRouter } from "./api/routes.ts";
 import { SendChatMessageUseCase } from "./application/chat/send-chat-message.use-case.ts";
+import { EmbedTextUseCase } from "./application/knowledge/embed-text.use-case.ts";
 import { OpenRouterChatModel } from "./infra/openrouter/openrouter-chat.model.ts";
+import { OpenRouterEmbeddingModel } from "./infra/openrouter/openrouter-embedding.model.ts";
 import { config as defaultConfig } from "./shared/config.ts";
 import type { Config } from "./shared/config.ts";
 
@@ -41,7 +44,12 @@ export function createContainer(config: Config = defaultConfig): Container {
   // API: the controller receives the use case through its interface
   const chatController = new ChatController(sendChatMessage);
 
-  const app = createApp(createRouter(chatController), console);
+  // Knowledge: adapter -> use case -> controller, each one receives the previous through its interface
+  const embeddingModel = new OpenRouterEmbeddingModel(openRouter, config.embedding, console);
+  const embedText = new EmbedTextUseCase(embeddingModel);
+  const embeddingController = new EmbeddingController(embedText);
+
+  const app = createApp(createRouter(chatController, embeddingController), console);
 
   return { app };
 }
