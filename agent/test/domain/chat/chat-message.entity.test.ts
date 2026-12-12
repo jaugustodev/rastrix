@@ -50,26 +50,4 @@ describe("ChatMessage", () => {
       );
     });
   });
-
-  describe("toJSON", () => {
-    it("returns role, content and model", () => {
-      const message = ChatMessage.create({
-        role: "assistant",
-        content: "Hello!",
-        model: "google/gemma-4-31b-it:free",
-      });
-
-      expect(message.toJSON()).toEqual({
-        role: "assistant",
-        content: "Hello!",
-        model: "google/gemma-4-31b-it:free",
-      });
-    });
-
-    it("leaves the model out of the JSON when there is none", () => {
-      const message = ChatMessage.create({ role: "user", content: "Hi" });
-
-      expect(JSON.stringify([message])).toBe('[{"role":"user","content":"Hi"}]');
-    });
-  });
 });

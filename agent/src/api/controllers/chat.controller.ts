@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import type { SendChatMessage } from "../../application/chat/chat.use-cases.ts";
+import { toChatMessageResponse } from "../../shared/mappers/chat-message.mapper.ts";
 import { sendChatMessageSchema } from "../schemas/chat.schema.ts";
 
 export class ChatController {
@@ -14,6 +15,6 @@ export class ChatController {
     }
 
     const answer = await this.sendChatMessageUseCase.execute(result.data.messages);
-    res.json(answer);
+    res.json(toChatMessageResponse(answer));
   };
 }
