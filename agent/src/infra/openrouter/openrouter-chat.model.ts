@@ -3,9 +3,9 @@ import { ChatMessage } from "../../domain/chat/chat-message.entity.js";
 import type { ChatModel } from "../../domain/chat/chat-model.ts";
 import type { OpenRouterConfig } from "../../shared/config.ts";
 import type { ChatResult } from "@openrouter/sdk/models";
-import { OpenRouterError } from "@openrouter/sdk/models/errors";
 import { ChatModelError } from "../../domain/chat/chat.errors.ts";
 import type { Logger } from "../../shared/logger.ts";
+import { openRouterErrorMessage } from "./openrouter-error-message.ts";
 
 export class OpenRouterChatModel implements ChatModel {
   constructor(
@@ -75,19 +75,7 @@ export class OpenRouterChatModel implements ChatModel {
         timeoutMs: 180_000, // Give up after 3 min if the provider hangs.
       });
     } catch (error) {
-      throw new ChatModelError(this.#errorMessage(error));
+      throw new ChatModelError(openRouterErrorMessage(error));
     }
-  }
-
-  #errorMessage(error: unknown): string {
-    if (error instanceof OpenRouterError) {
-      if (error.statusCode === 401) {
-        return "Invalid OpenRouter API key. Check OPENROUTER_API_KEY in agent/.env.";
-      }
-      if (error.statusCode === 402) {
-        return "Your OpenRouter account has no credits left. Add credits at https://openrouter.ai/settings/credits.";
-      }
-    }
-    return error instanceof Error ? error.message : String(error);
   }
 }
