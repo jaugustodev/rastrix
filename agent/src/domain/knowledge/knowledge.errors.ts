@@ -11,3 +11,10 @@ export class InvalidChunkError extends Error {
         this.name = "InvalidChunkError"
     }
 }
+
+export class EmbeddingModelError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EmbeddingModelError";
+  }
+}

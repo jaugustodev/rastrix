@@ -14,10 +14,17 @@ export interface ChatConfig {
   systemPrompt: string;
 }
 
+export interface EmbeddingConfig {
+  model: string;
+  dimensions: number;
+  batchSize: number;
+}
+
 export interface Config {
   port: number;
   chat: ChatConfig;
   openRouter: OpenRouterConfig;
+  embedding: EmbeddingConfig;
 }
 
 const port = Number(process.env.PORT ?? 3100);
@@ -61,5 +68,10 @@ export const config: Config = {
       // true: only providers that store nothing (Zero Data Retention). Stricter than dataCollection.
       zdr: false,
     },
+  },
+  embedding: {
+    model: process.env.EMBEDDING_MODEL!,
+    dimensions: 1536,
+    batchSize: 50
   },
 };
