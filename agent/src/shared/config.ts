@@ -27,7 +27,7 @@ export interface Config {
   embedding: EmbeddingConfig;
 }
 
-const port = Number(process.env.PORT ?? 3100);
+const port = Number(process.env.PORT ?? 3002);
 
 if (!Number.isInteger(port) || port <= 0) {
   throw new Error(`Invalid PORT: "${process.env.PORT}"`);
