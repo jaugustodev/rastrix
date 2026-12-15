@@ -57,10 +57,20 @@ describe("NotificationController", () => {
 
       expect(sendNotification.execute).toHaveBeenCalledWith(validEmail);
       expect(res.status).toBe(201);
-      expect(res.body).toEqual(JSON.parse(JSON.stringify(notification)));
+      expect(res.body).toEqual({
+        id: notification.id,
+        channel: "email",
+        recipient: "ana@example.com",
+        subject: "Welcome",
+        message: "Hello!",
+        status: "sent",
+        createdAt: notification.createdAt.toISOString(),
+        sentAt: notification.sentAt?.toISOString(),
+      });
+      expect(res.body).not.toHaveProperty("failureReason");
     });
 
-    it("returns 502 when the notification failed", async () => {
+    it("returns 502 with the failure reason when the notification failed", async () => {
       const notification = makeEmailNotification();
       notification.markAsFailed("Provider unavailable");
       sendNotification.execute.mockResolvedValue(notification);
@@ -68,7 +78,17 @@ describe("NotificationController", () => {
       const res = await request(app).post("/notifications").send(validEmail);
 
       expect(res.status).toBe(502);
-      expect(res.body).toMatchObject({ status: "failed", failureReason: "Provider unavailable" });
+      expect(res.body).toEqual({
+        id: notification.id,
+        channel: "email",
+        recipient: "ana@example.com",
+        subject: "Welcome",
+        message: "Hello!",
+        status: "failed",
+        failureReason: "Provider unavailable",
+        createdAt: notification.createdAt.toISOString(),
+      });
+      expect(res.body).not.toHaveProperty("sentAt");
     });
 
     it("returns 400 when the email recipient is not an email", async () => {
@@ -128,7 +148,28 @@ describe("NotificationController", () => {
 
       expect(getNotification.execute).toHaveBeenCalledWith(notification.id);
       expect(res.status).toBe(200);
-      expect(res.body.id).toBe(notification.id);
+      expect(res.body).toEqual({
+        id: notification.id,
+        channel: "email",
+        recipient: "ana@example.com",
+        subject: "Welcome",
+        message: "Hello!",
+        status: "pending",
+        createdAt: notification.createdAt.toISOString(),
+      });
+    });
+
+    it("leaves out the fields that have no value", async () => {
+      const notification = Notification.create({
+        channel: "sms",
+        recipient: "+5511999999999",
+        message: "Your code is 1234",
+      });
+      getNotification.execute.mockResolvedValue(notification);
+
+      const res = await request(app).get(`/notifications/${notification.id}`);
+
+      expect(Object.keys(res.body)).toEqual(["id", "channel", "recipient", "message", "status", "createdAt"]);
     });
 
     it("returns 404 when the use case throws NotificationNotFoundError", async () => {
@@ -159,7 +200,17 @@ describe("NotificationController", () => {
       const res = await request(app).get("/notifications?channel=email&status=pending");
 
       expect(listNotifications.execute).toHaveBeenCalledWith({ channel: "email", status: "pending" });
-      expect(res.body).toHaveLength(1);
+      expect(res.body).toEqual([
+        {
+          id: notification.id,
+          channel: "email",
+          recipient: "ana@example.com",
+          subject: "Welcome",
+          message: "Hello!",
+          status: "pending",
+          createdAt: notification.createdAt.toISOString(),
+        },
+      ]);
     });
 
     it("returns 400 for an invalid status filter", async () => {

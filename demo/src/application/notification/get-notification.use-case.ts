@@ -7,7 +7,7 @@ export class GetNotificationUseCase implements GetNotification {
   constructor(private readonly repository: NotificationRepository) {}
 
   async execute(id: string): Promise<Notification> {
-    const notification = await this.repository.findById(id);
+    const notification: Notification | undefined = await this.repository.findById(id);
     if (notification === undefined) {
       throw new NotificationNotFoundError(id);
     }

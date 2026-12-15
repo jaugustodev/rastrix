@@ -12,7 +12,8 @@
     "start": "node --env-file-if-exists=.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "ingest": "tsx --env-file-if-exists=.env src/ingest.ts"
   },
   "author": "João Augusto",
   "license": "MIT",
@@ -26,15 +27,19 @@
     "url": "https://github.com/jaugustodev/rastrix/issues"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.4",
+    "@langchain/textsplitters": "^1.0.2",
     "@openrouter/sdk": "^1.5.183",
     "@scalar/express-api-reference": "^0.10.47",
     "express": "^5.3.0",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",

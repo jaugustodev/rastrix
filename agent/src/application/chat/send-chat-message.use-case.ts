@@ -11,14 +11,14 @@ export class SendChatMessageUseCase implements SendChatMessage {
   ) {}
 
   async execute(input: CreateChatMessageInput[]): Promise<ChatMessage> {
-    const messages = input.map((message) => ChatMessage.create(message));
+    const messages: ChatMessage[] = input.map((message) => ChatMessage.create(message));
 
-    const lastMessage = messages.at(-1);
+    const lastMessage: ChatMessage | undefined = messages.at(-1);
     if (lastMessage === undefined || lastMessage.role !== "user") {
       throw new InvalidChatMessageError("The last message must be from the user");
     }
 
-    const systemMessage = ChatMessage.create({ role: "system", content: this.systemPrompt });
+    const systemMessage: ChatMessage = ChatMessage.create({ role: "system", content: this.systemPrompt });
     return this.chatModel.complete([systemMessage, ...messages]);
   }
 }

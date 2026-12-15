@@ -1,4 +1,5 @@
 import { Notification, type CreateNotificationInput } from "../../domain/notification/notification.entity.ts";
+import type { NotificationProvider } from "../../domain/notification/notification.provider.ts";
 import type { NotificationProviderRegistry } from "../../domain/notification/notification-provider.registry.ts";
 import type { NotificationRepository } from "../../domain/notification/notification.repository.ts";
 import type { Logger } from "../../shared/observability/logger.ts";
@@ -14,8 +15,8 @@ export class SendNotificationUseCase implements SendNotification {
   ) {}
 
   async execute(input: CreateNotificationInput): Promise<Notification> {
-    const notification = Notification.create(input);
-    const provider = this.providers.get(notification.channel);
+    const notification: Notification = Notification.create(input);
+    const provider: NotificationProvider = this.providers.get(notification.channel);
     const startedAt = performance.now();
 
     try {

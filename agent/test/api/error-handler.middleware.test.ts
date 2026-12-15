@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { NextFunction, Request, Response } from "express";
 import { createErrorHandler } from "../../src/api/middlewares/error-handler.middleware.ts";
 import { ChatModelError, InvalidChatMessageError } from "../../src/domain/chat/chat.errors.ts";
+import { EmbeddingModelError } from "../../src/domain/knowledge/knowledge.errors.ts";
 
 function handle(err: Error) {
   const logger = { info: vi.fn(), error: vi.fn() };
@@ -28,6 +29,14 @@ describe("errorHandler", () => {
 
     expect(res.status).toHaveBeenCalledWith(502);
     expect(res.json).toHaveBeenCalledWith({ error: "No auth credentials found" });
+    expect(logger.error).toHaveBeenCalled();
+  });
+
+  it("returns 502 with the message and logs it for EmbeddingModelError", () => {
+    const { res, logger } = handle(new EmbeddingModelError("Insufficient credits"));
+
+    expect(res.status).toHaveBeenCalledWith(502);
+    expect(res.json).toHaveBeenCalledWith({ error: "Insufficient credits" });
     expect(logger.error).toHaveBeenCalled();
   });
 
