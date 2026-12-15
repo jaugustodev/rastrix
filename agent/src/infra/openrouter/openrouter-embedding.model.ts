@@ -19,6 +19,14 @@ export class OpenRouterEmbeddingModel implements EmbeddingModel {
   async embed(texts: string[]): Promise<number[][]> {
     const vectors: number[][] = [];
 
+    // Send the texts in small groups ("batches") of batchSize texts, one request per group,
+    // instead of all of them in one huge request that the provider could refuse or time out.
+    // Example with 120 texts and batchSize = 50, the loop runs 3 times:
+    //   start = 0   -> texts 0 to 49    (50 texts, 1st request)
+    //   start = 50  -> texts 50 to 99   (50 texts, 2nd request)
+    //   start = 100 -> texts 100 to 119 (the last 20, 3rd request)
+    // Each group waits for the previous one (await), so the vectors stay in the same order
+    // as the texts: vectors[i] is the embedding of texts[i].
     for (let start = 0; start < texts.length; start += this.config.batchSize) {
       const batch = texts.slice(start, start + this.config.batchSize);
       vectors.push(...(await this.#embedBatch(batch)));
