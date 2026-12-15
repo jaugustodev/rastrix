@@ -14,13 +14,32 @@ export interface ChatConfig {
   systemPrompt: string;
 }
 
+export interface EmbeddingConfig {
+  model: string;
+  dimensions: number;
+  batchSize: number;
+}
+
+export interface DatabaseConfig {
+  url: string;
+}
+
+export interface KnowledgeConfig {
+  dir: string;
+  chunkSize: number;
+  chunkOverlap: number;
+}
+
 export interface Config {
   port: number;
   chat: ChatConfig;
   openRouter: OpenRouterConfig;
+  embedding: EmbeddingConfig;
+  database: DatabaseConfig;
+  knowledge: KnowledgeConfig;
 }
 
-const port = Number(process.env.PORT ?? 3100);
+const port = Number(process.env.PORT ?? 3002);
 
 if (!Number.isInteger(port) || port <= 0) {
   throw new Error(`Invalid PORT: "${process.env.PORT}"`);
@@ -61,5 +80,19 @@ export const config: Config = {
       // true: only providers that store nothing (Zero Data Retention). Stricter than dataCollection.
       zdr: false,
     },
+  },
+  embedding: {
+    model: process.env.EMBEDDING_MODEL!,
+    dimensions: 1536,
+    batchSize: 50,
+  },
+  database: {
+    url: process.env.DATABASE_URL!,
+  },
+  knowledge: {
+    dir: "knowledge",
+    // Each chunk has at most 1000 characters; 200 of them repeat in the next chunk
+    chunkSize: 1000,
+    chunkOverlap: 200,
   },
 };

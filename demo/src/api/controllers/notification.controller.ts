@@ -5,6 +5,8 @@ import type {
   ListNotifications,
   SendNotification,
 } from "../../application/notification/notification.use-cases.ts";
+import type { Notification } from "../../domain/notification/notification.entity.ts";
+import { toNotificationResponse } from "../../shared/mappers/notification.mapper.ts";
 import { listNotificationsQuerySchema, sendNotificationSchema } from "../schemas/notification.schema.ts";
 
 export class NotificationController {
@@ -21,13 +23,13 @@ export class NotificationController {
       return;
     }
 
-    const notification = await this.sendNotification.execute(result.data);
-    res.status(notification.status === "sent" ? 201 : 502).json(notification);
+    const notification: Notification = await this.sendNotification.execute(result.data);
+    res.status(notification.status === "sent" ? 201 : 502).json(toNotificationResponse(notification));
   };
 
   getById = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-    const notification = await this.getNotification.execute(req.params.id);
-    res.json(notification);
+    const notification: Notification = await this.getNotification.execute(req.params.id);
+    res.json(toNotificationResponse(notification));
   };
 
   list = async (req: Request, res: Response): Promise<void> => {
@@ -37,7 +39,7 @@ export class NotificationController {
       return;
     }
 
-    const notifications = await this.listNotifications.execute(result.data);
-    res.json(notifications);
+    const notifications: Notification[] = await this.listNotifications.execute(result.data);
+    res.json(notifications.map(toNotificationResponse));
   };
 }

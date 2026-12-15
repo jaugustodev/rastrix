@@ -114,23 +114,4 @@ describe("Notification", () => {
       expect(() => notification.markAsFailed("provider down")).toThrow("is already sent");
     });
   });
-
-  describe("toJSON", () => {
-    it("exposes the private state and omits empty fields", () => {
-      const notification = Notification.create(smsInput);
-      notification.markAsFailed("provider down");
-
-      const json = JSON.parse(JSON.stringify(notification));
-
-      expect(json).toEqual({
-        id: notification.id,
-        channel: "sms",
-        recipient: "+5511999999999",
-        message: "Your code is 1234",
-        status: "failed",
-        failureReason: "provider down",
-        createdAt: "2026-01-01T10:00:00.000Z",
-      });
-    });
-  });
 });

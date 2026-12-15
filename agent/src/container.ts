@@ -1,15 +1,27 @@
 import { OpenRouter } from "@openrouter/sdk";
 import type { Express } from "express";
+import type { Pool } from "pg";
 import { createApp } from "./api/app.ts";
 import { ChatController } from "./api/controllers/chat.controller.ts";
+import { EmbeddingController } from "./api/controllers/embedding.controller.ts";
 import { createRouter } from "./api/routes.ts";
 import { SendChatMessageUseCase } from "./application/chat/send-chat-message.use-case.ts";
+import { EmbedTextUseCase } from "./application/knowledge/embed-text.use-case.ts";
+import { IngestDocumentsUseCase } from "./application/knowledge/ingest-documents.use-case.ts";
+import type { IngestDocuments } from "./application/knowledge/knowledge.use-cases.ts";
+import { MarkdownDocumentLoader } from "./infra/markdown/markdown-document.loader.ts";
+import { MarkdownChunker } from "./infra/markdown/markdown.chunker.ts";
 import { OpenRouterChatModel } from "./infra/openrouter/openrouter-chat.model.ts";
+import { OpenRouterEmbeddingModel } from "./infra/openrouter/openrouter-embedding.model.ts";
+import { createPool } from "./infra/postgres/pool.ts";
+import { PostgresKnowledgeRepository } from "./infra/postgres/repository/knowledge.repository.ts";
 import { config as defaultConfig } from "./shared/config.ts";
 import type { Config } from "./shared/config.ts";
 
 export interface Container {
   app: Express;
+  pool: Pool;
+  ingestDocuments: IngestDocuments;
 }
 
 export function createContainer(config: Config = defaultConfig): Container {
@@ -41,7 +53,27 @@ export function createContainer(config: Config = defaultConfig): Container {
   // API: the controller receives the use case through its interface
   const chatController = new ChatController(sendChatMessage);
 
-  const app = createApp(createRouter(chatController), console);
+  // Knowledge: adapter -> use case -> controller, each one receives the previous through its interface
+  const embeddingModel = new OpenRouterEmbeddingModel(openRouter, config.embedding, console);
+  const embedText = new EmbedTextUseCase(embeddingModel);
+  const embeddingController = new EmbeddingController(embedText);
 
-  return { app };
+  // Postgres: the app's only pool, created once here. Every Postgres repository receives this same pool.
+  const pool = createPool(config.database, console);
+  const knowledgeRepository = new PostgresKnowledgeRepository(pool);
+
+  // Ingestion: read -> cut -> embed -> save. Each piece arrives through its interface.
+  const ingestDocuments = new IngestDocumentsUseCase(
+    new MarkdownDocumentLoader(config.knowledge.dir),
+    new MarkdownChunker({
+      chunkSize: config.knowledge.chunkSize,
+      chunkOverlap: config.knowledge.chunkOverlap,
+    }),
+    embeddingModel,
+    knowledgeRepository,
+  );
+
+  const app = createApp(createRouter(chatController, embeddingController), console);
+
+  return { app, pool, ingestDocuments };
 }

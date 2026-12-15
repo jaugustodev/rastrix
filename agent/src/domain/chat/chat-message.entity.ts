@@ -31,12 +31,4 @@ export class ChatMessage {
 
     return new ChatMessage(input);
   }
-
-  toJSON() {
-    return {
-      role: this.role,
-      content: this.content,
-      model: this.model,
-    };
-  }
 }

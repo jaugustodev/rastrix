@@ -76,20 +76,6 @@ export class Notification {
     this.#failureReason = reason;
   }
 
-  toJSON() {
-    return {
-      id: this.id,
-      channel: this.channel,
-      recipient: this.recipient,
-      subject: this.subject,
-      message: this.message,
-      status: this.#status,
-      failureReason: this.#failureReason,
-      createdAt: this.createdAt,
-      sentAt: this.#sentAt,
-    };
-  }
-
   #ensurePending(): void {
     if (this.#status !== "pending") {
       throw new InvalidNotificationStateError(this.id, this.#status);
