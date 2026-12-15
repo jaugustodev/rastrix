@@ -20,11 +20,16 @@ export interface EmbeddingConfig {
   batchSize: number;
 }
 
+export interface DatabaseConfig {
+  url: string;
+}
+
 export interface Config {
   port: number;
   chat: ChatConfig;
   openRouter: OpenRouterConfig;
   embedding: EmbeddingConfig;
+  database: DatabaseConfig;
 }
 
 const port = Number(process.env.PORT ?? 3002);
@@ -72,6 +77,9 @@ export const config: Config = {
   embedding: {
     model: process.env.EMBEDDING_MODEL!,
     dimensions: 1536,
-    batchSize: 50
+    batchSize: 50,
+  },
+  database: {
+    url: process.env.DATABASE_URL!,
   },
 };
