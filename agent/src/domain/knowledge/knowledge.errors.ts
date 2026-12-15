@@ -18,3 +18,10 @@ export class EmbeddingModelError extends Error {
     this.name = "EmbeddingModelError";
   }
 }
+
+export class KnowledgeRepositoryError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "KnowledgeRepositoryError";
+    }
+}
