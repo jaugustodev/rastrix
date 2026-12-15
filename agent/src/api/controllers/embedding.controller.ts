@@ -13,7 +13,7 @@ export class EmbeddingController {
       return;
     }
 
-    const embedding = await this.embedTextUseCase.execute(result.data.text);
+    const embedding: number[] = await this.embedTextUseCase.execute(result.data.text);
     res.json({ dimensions: embedding.length, embedding });
   };
 }

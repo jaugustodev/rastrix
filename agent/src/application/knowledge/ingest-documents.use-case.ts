@@ -2,6 +2,7 @@ import type { Chunk } from "../../domain/knowledge/chunk.entity.ts";
 import type { DocumentChunker } from "../../domain/knowledge/document-chunker.ts";
 import type { DocumentLoader } from "../../domain/knowledge/document-loader.ts";
 import type { EmbeddingModel } from "../../domain/knowledge/embedding-model.ts";
+import type { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
 import type { KnowledgeRepository } from "../../domain/knowledge/knowledge-repository.ts";
 import type { IngestDocuments, IngestDocumentsResult } from "./knowledge.use-cases.ts";
 
@@ -15,7 +16,7 @@ export class IngestDocumentsUseCase implements IngestDocuments {
 
   async execute(): Promise<IngestDocumentsResult> {
     // 1. Read the .md files
-    const documents = await this.loader.load();
+    const documents: KnowledgeDocument[] = await this.loader.load();
 
     // 2. Cut every document into chunks
     const chunks: Chunk[] = [];
@@ -24,7 +25,7 @@ export class IngestDocumentsUseCase implements IngestDocuments {
     }
 
     // 3. One vector per chunk, in the same order: embeddings[i] is the vector of chunks[i]
-    const embeddings = await this.embeddingModel.embed(chunks.map((chunk) => chunk.content));
+    const embeddings: number[][] = await this.embeddingModel.embed(chunks.map((chunk) => chunk.content));
 
     // 4. Swap the old base for the new one
     await this.repository.replaceAll(documents, chunks, embeddings);
