@@ -1,6 +1,6 @@
-import type { EmbeddingModel } from "../../domain/knowledge/embedding-model.ts";
 import { EmbeddingModelError } from "../../domain/knowledge/knowledge.errors.ts";
-import type { EmbedText } from "./knowledge.use-cases.ts";
+import type { EmbedText } from "./interfaces/embed-text.ts";
+import type { EmbeddingModel } from "./interfaces/embedding-model.ts";
 
 export class EmbedTextUseCase implements EmbedText {
   constructor(private readonly embeddingModel: EmbeddingModel) {}

@@ -1,10 +1,10 @@
 import type { Chunk } from "../../domain/knowledge/chunk.entity.ts";
-import type { DocumentChunker } from "../../domain/knowledge/document-chunker.ts";
-import type { DocumentLoader } from "../../domain/knowledge/document-loader.ts";
-import type { EmbeddingModel } from "../../domain/knowledge/embedding-model.ts";
 import type { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
-import type { KnowledgeWriteRepository } from "../../domain/knowledge/repositories/knowledge-write-repository.ts";
-import type { IngestDocuments, IngestDocumentsResult } from "./knowledge.use-cases.ts";
+import type { DocumentChunker } from "./interfaces/document-chunker.ts";
+import type { DocumentLoader } from "./interfaces/document-loader.ts";
+import type { EmbeddingModel } from "./interfaces/embedding-model.ts";
+import type { IngestDocuments, IngestDocumentsResult } from "./interfaces/ingest-documents.ts";
+import type { KnowledgeWriteRepository } from "./interfaces/knowledge-write-repository.ts";
 
 export class IngestDocumentsUseCase implements IngestDocuments {
   constructor(

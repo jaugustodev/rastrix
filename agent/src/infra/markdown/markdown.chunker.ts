@@ -1,6 +1,6 @@
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import type { DocumentChunker } from "../../application/knowledge/interfaces/document-chunker.ts";
 import { Chunk } from "../../domain/knowledge/chunk.entity.ts";
-import type { DocumentChunker } from "../../domain/knowledge/document-chunker.ts";
 import type { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
 
 export interface ChunkingConfig {

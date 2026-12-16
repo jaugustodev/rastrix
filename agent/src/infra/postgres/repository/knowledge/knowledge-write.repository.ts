@@ -1,8 +1,8 @@
 import type { Pool } from "pg";
+import type { KnowledgeWriteRepository } from "../../../../application/knowledge/interfaces/knowledge-write-repository.ts";
 import type { Chunk } from "../../../../domain/knowledge/chunk.entity.ts";
 import type { KnowledgeDocument } from "../../../../domain/knowledge/knowledge-document.entity.ts";
 import { KnowledgeRepositoryError } from "../../../../domain/knowledge/knowledge.errors.ts";
-import type { KnowledgeWriteRepository } from "../../../../domain/knowledge/repositories/knowledge-write-repository.ts";
 
 export class PostgresKnowledgeWriteRepository implements KnowledgeWriteRepository {
   constructor(private readonly pool: Pool) {}

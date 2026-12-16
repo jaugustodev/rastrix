@@ -1,6 +1,10 @@
 import type { Chunk } from "./chunk.entity.ts";
-import type { SimilarChunk } from "./repositories/semantic-search-repository.ts";
 import { SearchResult } from "./search-result.entity.ts";
+
+export interface SimilarChunk {
+  chunk: Chunk;
+  similarity: number;
+}
 
 const K = 60;
 

@@ -1,14 +1,10 @@
 import { reciprocalRankFusion } from "../../domain/knowledge/reciprocal-rank-fusion.ts";
-import type { KeywordSearchRepository } from "../../domain/knowledge/repositories/keyword-search-repository.ts";
-import type { SemanticSearchRepository } from "../../domain/knowledge/repositories/semantic-search-repository.ts";
 import type { SearchResult } from "../../domain/knowledge/search-result.entity.ts";
-import type { EmbedText, SearchKnowledge } from "./knowledge.use-cases.ts";
-
-export interface SearchConfig {
-  candidates: number;
-  limit: number;
-  minSimilarity: number;
-}
+import type { EmbedText } from "./interfaces/embed-text.ts";
+import type { KeywordSearchRepository } from "./interfaces/keyword-search-repository.ts";
+import type { SearchConfig } from "./interfaces/search-config.ts";
+import type { SearchKnowledge } from "./interfaces/search-knowledge.ts";
+import type { SemanticSearchRepository } from "./interfaces/semantic-search-repository.ts";
 
 export class SearchKnowledgeUseCase implements SearchKnowledge {
   constructor(

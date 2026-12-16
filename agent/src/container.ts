@@ -9,7 +9,7 @@ import { createRouter } from "./api/routes.ts";
 import { SendChatMessageUseCase } from "./application/chat/send-chat-message.use-case.ts";
 import { EmbedTextUseCase } from "./application/knowledge/embed-text.use-case.ts";
 import { IngestDocumentsUseCase } from "./application/knowledge/ingest-documents.use-case.ts";
-import type { IngestDocuments } from "./application/knowledge/knowledge.use-cases.ts";
+import type { IngestDocuments } from "./application/knowledge/interfaces/ingest-documents.ts";
 import { SearchKnowledgeUseCase } from "./application/knowledge/search-knowledge.use-case.ts";
 import { MarkdownDocumentLoader } from "./infra/markdown/markdown-document.loader.ts";
 import { MarkdownChunker } from "./infra/markdown/markdown.chunker.ts";

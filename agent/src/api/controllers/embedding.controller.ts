@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import type { EmbedText } from "../../application/knowledge/knowledge.use-cases.ts";
+import type { EmbedText } from "../../application/knowledge/interfaces/embed-text.ts";
 import { createEmbeddingSchema } from "../schemas/embedding.schema.ts";
 
 export class EmbeddingController {
