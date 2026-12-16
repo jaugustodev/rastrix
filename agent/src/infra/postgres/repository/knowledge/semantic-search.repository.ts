@@ -3,7 +3,7 @@ import type {
   SemanticSearchRepository,
   SimilarChunk,
 } from "../../../../domain/knowledge/repositories/semantic-search-repository.ts";
-import { type ChunkRow, toChunk } from "./chunk-row.mapper.ts";
+import { type ChunkRow, toChunk } from "../../../../shared/mappers/chunk-row.mapper.ts";
 
 const SEARCH_BY_MEANING = `
   WITH nearest AS MATERIALIZED (
