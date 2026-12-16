@@ -1,4 +1,5 @@
 import type { ProviderPreferences } from "@openrouter/sdk/models";
+import type { SearchConfig } from "../application/knowledge/search-knowledge.use-case.ts";
 
 export interface OpenRouterConfig {
   apiKey: string;
@@ -22,12 +23,6 @@ export interface EmbeddingConfig {
 
 export interface DatabaseConfig {
   url: string;
-}
-
-export interface SearchConfig {
-  candidates: number;
-  limit: number;
-  minSimilarity: number;
 }
 
 export interface KnowledgeConfig {
