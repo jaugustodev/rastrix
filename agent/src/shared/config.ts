@@ -24,10 +24,17 @@ export interface DatabaseConfig {
   url: string;
 }
 
+export interface SearchConfig {
+  candidates: number;
+  limit: number;
+  minSimilarity: number;
+}
+
 export interface KnowledgeConfig {
   dir: string;
   chunkSize: number;
   chunkOverlap: number;
+  search: SearchConfig;
 }
 
 export interface Config {
@@ -94,5 +101,10 @@ export const config: Config = {
     // Each chunk has at most 1000 characters; 200 of them repeat in the next chunk
     chunkSize: 1000,
     chunkOverlap: 200,
+    search: {
+      candidates: 20,
+      limit: 5,
+      minSimilarity: 0.15,
+    },
   },
 };
