@@ -13,6 +13,7 @@ import type { IngestDocuments } from "./application/knowledge/knowledge.use-case
 import { SearchKnowledgeUseCase } from "./application/knowledge/search-knowledge.use-case.ts";
 import { MarkdownDocumentLoader } from "./infra/markdown/markdown-document.loader.ts";
 import { MarkdownChunker } from "./infra/markdown/markdown.chunker.ts";
+import { logger } from "./infra/observability/logger.ts";
 import { OpenRouterChatModel } from "./infra/openrouter/openrouter-chat.model.ts";
 import { OpenRouterEmbeddingModel } from "./infra/openrouter/openrouter-embedding.model.ts";
 import { createPool } from "./infra/postgres/pool.ts";
@@ -46,15 +47,15 @@ export function createContainer(config: Config = defaultConfig): Container {
       retryConnectionErrors: true, // also retry network errors
     },
   });
-  const chatModel = new OpenRouterChatModel(openRouter, config.openRouter, console);
+  const chatModel = new OpenRouterChatModel(openRouter, config.openRouter, logger);
 
   // Knowledge: adapter -> use case -> controller, each one receives the previous through its interface
-  const embeddingModel = new OpenRouterEmbeddingModel(openRouter, config.embedding, console);
+  const embeddingModel = new OpenRouterEmbeddingModel(openRouter, config.embedding, logger);
   const embedText = new EmbedTextUseCase(embeddingModel);
   const embeddingController = new EmbeddingController(embedText);
 
   // Postgres: the app's only pool, created once here. Every Postgres repository receives this same pool.
-  const pool = createPool(config.database, console);
+  const pool = createPool(config.database, logger);
   const knowledgeWriteRepository = new PostgresKnowledgeWriteRepository(pool);
   const semanticSearchRepository = new PostgresSemanticSearchRepository(pool);
   const keywordSearchRepository = new PostgresKeywordSearchRepository(pool);
@@ -88,7 +89,7 @@ export function createContainer(config: Config = defaultConfig): Container {
   // API: the controller receives the use case through its interface
   const chatController = new ChatController(sendChatMessage);
 
-  const app = createApp(createRouter(chatController, embeddingController, knowledgeController), console);
+  const app = createApp(createRouter(chatController, embeddingController, knowledgeController), logger);
 
   return { app, pool, ingestDocuments };
 }
