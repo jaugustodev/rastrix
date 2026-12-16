@@ -7,17 +7,17 @@ const chunk = (position: number) =>
   Chunk.create({ documentId: "postmortems/postgres-down.md", content: `Part ${position}`, position });
 
 describe("SearchKnowledgeUseCase", () => {
-  const embedText = { execute: vi.fn() };
+  const embeddingModel = { embed: vi.fn() };
   const semanticSearch = { searchByMeaning: vi.fn() };
   const keywordSearch = { searchByWords: vi.fn() };
   let useCase: SearchKnowledgeUseCase;
 
   beforeEach(() => {
     vi.resetAllMocks();
-    embedText.execute.mockResolvedValue([0.1, 0.2]);
+    embeddingModel.embed.mockResolvedValue([[0.1, 0.2]]);
     semanticSearch.searchByMeaning.mockResolvedValue([]);
     keywordSearch.searchByWords.mockResolvedValue([]);
-    useCase = new SearchKnowledgeUseCase(embedText, semanticSearch, keywordSearch, {
+    useCase = new SearchKnowledgeUseCase(embeddingModel, semanticSearch, keywordSearch, {
       candidates: 20,
       limit: 2,
       minSimilarity: 0.15,
@@ -27,7 +27,7 @@ describe("SearchKnowledgeUseCase", () => {
   it("searches by meaning with the vector of the question, and by words with its text", async () => {
     await useCase.execute("connect ECONNREFUSED");
 
-    expect(embedText.execute).toHaveBeenCalledWith("connect ECONNREFUSED");
+    expect(embeddingModel.embed).toHaveBeenCalledWith(["connect ECONNREFUSED"]);
     expect(semanticSearch.searchByMeaning).toHaveBeenCalledWith([0.1, 0.2], 20, 0.15);
     expect(keywordSearch.searchByWords).toHaveBeenCalledWith("connect ECONNREFUSED", 20);
   });
@@ -53,9 +53,19 @@ describe("SearchKnowledgeUseCase", () => {
   });
 
   it("does not search when the embedding model fails", async () => {
-    embedText.execute.mockRejectedValue(new EmbeddingModelError("OpenRouter is down"));
+    embeddingModel.embed.mockRejectedValue(new EmbeddingModelError("OpenRouter is down"));
 
     await expect(useCase.execute("Hi")).rejects.toThrow(new EmbeddingModelError("OpenRouter is down"));
+
+    expect(keywordSearch.searchByWords).not.toHaveBeenCalled();
+  });
+
+  it("fails when the embedding model returns no embedding", async () => {
+    embeddingModel.embed.mockResolvedValue([]);
+
+    await expect(useCase.execute("Hi")).rejects.toThrow(
+      new EmbeddingModelError("The embedding model returned no embedding"),
+    );
 
     expect(keywordSearch.searchByWords).not.toHaveBeenCalled();
   });

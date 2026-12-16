@@ -231,22 +231,6 @@ describe("POST /knowledge/search (whole app, OpenRouter faked at the HTTP level 
   });
 });
 
-describe("POST /embeddings (whole app, OpenRouter faked at the HTTP level)", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("returns the embedding of the text", async () => {
-    fakeOpenRouter(200, successBody);
-    const { app } = createContainer(testConfig);
-
-    const res = await request(app).post("/embeddings").send({ text: "disk full" });
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ dimensions: 3, embedding: [0.1, 0.2, 0.3] });
-  });
-});
-
 describe("API docs and unknown routes (whole app)", () => {
   it("serves the OpenAPI document", async () => {
     const { app } = createContainer(testConfig);
