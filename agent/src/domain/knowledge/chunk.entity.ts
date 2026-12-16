@@ -32,4 +32,8 @@ export class Chunk {
 
     return new Chunk(input);
   }
+
+  get id(): string {
+    return `${this.documentId}#${this.position}`;
+  }
 }

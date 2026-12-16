@@ -40,4 +40,10 @@ describe("Chunk", () => {
       );
     });
   });
+
+  describe("id", () => {
+    it("joins the document and the position, so it is different for every chunk", () => {
+      expect(Chunk.create(validInput).id).toBe("playbooks/postgres-disk-full.md#2");
+    });
+  });
 });
