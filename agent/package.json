@@ -14,6 +14,7 @@
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
     "test:integration": "vitest run --project integration",
+    "test:coverage": "vitest run --project unit --coverage",
     "ingest": "tsx --env-file-if-exists=.env src/ingest.ts"
   },
   "author": "João Augusto",
@@ -42,6 +43,7 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
