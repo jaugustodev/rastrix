@@ -17,8 +17,9 @@ export const openApiDocument = {
       post: {
         summary: "Send a chat message",
         description:
-          "Sends the conversation to the chat model and returns its answer. " +
-          "The last message must be from the user. When there is no system message, the default system prompt is added.",
+          "Searches the knowledge base with the last message, then sends the conversation and the chunks found " +
+          "to the chat model. The answer cites the files it used, or says that the knowledge base does not have it. " +
+          "The last message must be from the user.",
         tags: ["Chat"],
         requestBody: {
           required: true,
@@ -43,7 +44,7 @@ export const openApiDocument = {
             },
           },
           "502": {
-            description: "The chat model failed.",
+            description: "The chat model or the embedding model failed.",
             content: jsonContent("ErrorResponse"),
           },
         },

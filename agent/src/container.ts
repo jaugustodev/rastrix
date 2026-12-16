@@ -46,15 +46,6 @@ export function createContainer(config: Config = defaultConfig): Container {
   });
   const chatModel = new OpenRouterChatModel(openRouter, config.openRouter, console);
 
-  // Application: the use case receives the infra through its interface
-  const sendChatMessage = new SendChatMessageUseCase(
-    chatModel,
-    config.chat.systemPrompt,
-  );
-
-  // API: the controller receives the use case through its interface
-  const chatController = new ChatController(sendChatMessage);
-
   // Knowledge: adapter -> use case -> controller, each one receives the previous through its interface
   const embeddingModel = new OpenRouterEmbeddingModel(openRouter, config.embedding, console);
   const embedText = new EmbedTextUseCase(embeddingModel);
@@ -77,6 +68,16 @@ export function createContainer(config: Config = defaultConfig): Container {
 
   const searchKnowledge = new SearchKnowledgeUseCase(embedText, knowledgeRepository, config.knowledge.search);
   const knowledgeController = new KnowledgeController(searchKnowledge);
+
+  // Application: the use case receives the infra through its interface
+  const sendChatMessage = new SendChatMessageUseCase(
+    chatModel,
+    searchKnowledge,
+    config.chat.systemPrompt,
+  );
+
+  // API: the controller receives the use case through its interface
+  const chatController = new ChatController(sendChatMessage);
 
   const app = createApp(createRouter(chatController, embeddingController, knowledgeController), console);
 
