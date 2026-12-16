@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import type { Chunk } from "../../../../domain/knowledge/chunk.entity.ts";
 import type { KeywordSearchRepository } from "../../../../domain/knowledge/repositories/keyword-search-repository.ts";
-import { type ChunkRow, toChunk } from "../../../../shared/mappers/chunk-row.mapper.ts";
+import { type ChunkRow, toChunk } from "../../mappers/chunk-row.mapper.ts";
 
 const SEARCH_BY_WORDS = `
   WITH question AS (

@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import type { SendChatMessage } from "../../application/chat/chat.use-cases.ts";
 import type { ChatMessage } from "../../domain/chat/chat-message.entity.ts";
-import { toChatMessageResponse } from "../../shared/mappers/chat-message.mapper.ts";
+import { toChatMessageResponse } from "../mappers/chat-message.mapper.ts";
 import { sendChatMessageSchema } from "../schemas/chat.schema.ts";
 
 export class ChatController {

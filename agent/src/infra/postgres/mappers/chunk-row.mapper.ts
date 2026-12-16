@@ -1,4 +1,4 @@
-import { Chunk } from "../../domain/knowledge/chunk.entity.ts";
+import { Chunk } from "../../../domain/knowledge/chunk.entity.ts";
 
 export interface ChunkRow {
   document_id: string;

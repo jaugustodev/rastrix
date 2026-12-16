@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ChatMessage } from "../../../src/domain/chat/chat-message.entity.ts";
-import { toChatMessageResponse } from "../../../src/shared/mappers/chat-message.mapper.ts";
+import { ChatMessage } from "../../src/domain/chat/chat-message.entity.ts";
+import { toChatMessageResponse } from "../../src/api/mappers/chat-message.mapper.ts";
 
 describe("toChatMessageResponse", () => {
   it("maps an assistant message with the model that wrote it", () => {

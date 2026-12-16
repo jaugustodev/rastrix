@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import type { SearchKnowledge } from "../../application/knowledge/knowledge.use-cases.ts";
 import type { SearchResult } from "../../domain/knowledge/search-result.entity.ts";
-import { toSearchResultResponse } from "../../shared/mappers/search-result.mapper.ts";
+import { toSearchResultResponse } from "../mappers/search-result.mapper.ts";
 import { searchKnowledgeSchema } from "../schemas/knowledge.schema.ts";
 
 export class KnowledgeController {
