@@ -75,6 +75,33 @@ export const openApiDocument = {
         },
       },
     },
+    "/knowledge/search": {
+      post: {
+        summary: "Search the knowledge base",
+        description:
+          "Finds the chunks that best match the text, by meaning and by words (hybrid search). " +
+          "It does not call the chat model, so it shows what /chat receives from the knowledge base.",
+        tags: ["Knowledge"],
+        requestBody: {
+          required: true,
+          content: jsonContent("SearchKnowledgeRequest"),
+        },
+        responses: {
+          "200": {
+            description: "The chunks found, the best first. The list is empty when nothing matches.",
+            content: jsonContent("SearchKnowledgeResponse"),
+          },
+          "400": {
+            description: "The request body is invalid.",
+            content: jsonContent("ValidationErrorResponse"),
+          },
+          "502": {
+            description: "The embedding model failed.",
+            content: jsonContent("ErrorResponse"),
+          },
+        },
+      },
+    },
   },
   components: {
     schemas: {
@@ -168,6 +195,47 @@ export const openApiDocument = {
           },
         },
         required: ["dimensions", "embedding"],
+      },
+      SearchKnowledgeRequest: {
+        type: "object",
+        properties: {
+          text: {
+            type: "string",
+            minLength: 1,
+            maxLength: 10_000,
+            example: "connect ECONNREFUSED 10.0.3.12:5432",
+          },
+        },
+        required: ["text"],
+      },
+      SearchResult: {
+        type: "object",
+        properties: {
+          documentId: {
+            type: "string",
+            example: "postmortems/2026-10-02-postgres-down-connection-refused.md",
+          },
+          position: { type: "integer", description: "Place of the chunk inside the document.", example: 2 },
+          score: {
+            type: "number",
+            description: "Points from joining the two searches. Only good for ordering the results.",
+            example: 0.0328,
+          },
+          similarity: {
+            type: ["number", "null"],
+            description: "Similarity by meaning, up to 1. It is null when only the word search found the chunk.",
+            example: 0.33,
+          },
+          content: { type: "string", example: "Logs: `Unhandled error` with `connect ECONNREFUSED`..." },
+        },
+        required: ["documentId", "position", "score", "similarity", "content"],
+      },
+      SearchKnowledgeResponse: {
+        type: "object",
+        properties: {
+          results: { type: "array", items: { $ref: "#/components/schemas/SearchResult" } },
+        },
+        required: ["results"],
       },
     },
   },
