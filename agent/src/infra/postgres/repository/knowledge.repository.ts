@@ -1,8 +1,27 @@
 import type { Pool } from "pg";
-import type { KnowledgeRepository } from "../../../domain/knowledge/knowledge-repository.ts";
+import type { KnowledgeRepository, SimilarChunk } from "../../../domain/knowledge/knowledge-repository.ts";
 import type { KnowledgeDocument } from "../../../domain/knowledge/knowledge-document.entity.ts";
-import type { Chunk } from "../../../domain/knowledge/chunk.entity.ts";
+import { Chunk } from "../../../domain/knowledge/chunk.entity.ts";
 import { KnowledgeRepositoryError } from "../../../domain/knowledge/knowledge.errors.ts";
+
+interface ChunkRow {
+  document_id: string;
+  position: number;
+  content: string;
+}
+
+const SEARCH_BY_MEANING = `
+  WITH nearest AS MATERIALIZED (
+    SELECT document_id, position, content, embedding <=> $1 AS distance
+    FROM chunks
+    ORDER BY distance
+    LIMIT $2
+  )
+  SELECT document_id, position, content, 1 - distance AS similarity
+  FROM nearest
+  WHERE 1 - distance >= $3
+  ORDER BY distance
+`;
 
 export class PostgresKnowledgeRepository implements KnowledgeRepository {
   constructor(private readonly pool: Pool) {}
@@ -42,5 +61,19 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     } finally {
       client.release();
     }
+  }
+
+  async searchByMeaning(embedding: number[], limit: number, minSimilarity: number): Promise<SimilarChunk[]> {
+    const result = await this.pool.query<ChunkRow & { similarity: number }>(SEARCH_BY_MEANING, [
+      JSON.stringify(embedding),
+      limit,
+      minSimilarity,
+    ]);
+
+    return result.rows.map((row) => ({ chunk: this.#toChunk(row), similarity: row.similarity }));
+  }
+
+  #toChunk(row: ChunkRow): Chunk {
+    return Chunk.create({ documentId: row.document_id, position: row.position, content: row.content });
   }
 }

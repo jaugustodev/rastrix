@@ -22,7 +22,8 @@ describe("PostgresKnowledgeRepository", () => {
   const query = vi.fn();
   const release = vi.fn();
   const connect = vi.fn();
-  const fakePool = { connect } as unknown as Pool;
+  const poolQuery = vi.fn();
+  const fakePool = { connect, query: poolQuery } as unknown as Pool;
   let repository: PostgresKnowledgeRepository;
 
   beforeEach(() => {
@@ -76,5 +77,37 @@ describe("PostgresKnowledgeRepository", () => {
     );
 
     expect(connect).not.toHaveBeenCalled();
+  });
+
+  describe("searchByMeaning", () => {
+    it("sends the vector, the limit and the minimum similarity to Postgres", async () => {
+      poolQuery.mockResolvedValue({ rows: [] });
+
+      await repository.searchByMeaning([0.1, -0.2, 0.3], 20, 0.15);
+
+      expect(poolQuery).toHaveBeenCalledWith(expect.any(String), ["[0.1,-0.2,0.3]", 20, 0.15]);
+    });
+
+    it("returns the chunks with their similarity, in the order Postgres gave", async () => {
+      poolQuery.mockResolvedValue({
+        rows: [
+          { document_id: document.id, position: 3, content: "Drop the abandoned slot.", similarity: 0.53 },
+          { document_id: document.id, position: 0, content: "The disk filled up.", similarity: 0.41 },
+        ],
+      });
+
+      const found = await repository.searchByMeaning([0.1, -0.2, 0.3], 20, 0.15);
+
+      expect(found).toEqual([
+        {
+          chunk: Chunk.create({ documentId: document.id, position: 3, content: "Drop the abandoned slot." }),
+          similarity: 0.53,
+        },
+        {
+          chunk: Chunk.create({ documentId: document.id, position: 0, content: "The disk filled up." }),
+          similarity: 0.41,
+        },
+      ]);
+    });
   });
 });
