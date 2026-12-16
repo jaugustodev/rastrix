@@ -16,7 +16,9 @@ import { MarkdownChunker } from "./infra/markdown/markdown.chunker.ts";
 import { OpenRouterChatModel } from "./infra/openrouter/openrouter-chat.model.ts";
 import { OpenRouterEmbeddingModel } from "./infra/openrouter/openrouter-embedding.model.ts";
 import { createPool } from "./infra/postgres/pool.ts";
-import { PostgresKnowledgeRepository } from "./infra/postgres/repository/knowledge.repository.ts";
+import { PostgresKeywordSearchRepository } from "./infra/postgres/repository/knowledge/keyword-search.repository.ts";
+import { PostgresKnowledgeWriteRepository } from "./infra/postgres/repository/knowledge/knowledge-write.repository.ts";
+import { PostgresSemanticSearchRepository } from "./infra/postgres/repository/knowledge/semantic-search.repository.ts";
 import { config as defaultConfig } from "./shared/config.ts";
 import type { Config } from "./shared/config.ts";
 
@@ -53,7 +55,9 @@ export function createContainer(config: Config = defaultConfig): Container {
 
   // Postgres: the app's only pool, created once here. Every Postgres repository receives this same pool.
   const pool = createPool(config.database, console);
-  const knowledgeRepository = new PostgresKnowledgeRepository(pool);
+  const knowledgeWriteRepository = new PostgresKnowledgeWriteRepository(pool);
+  const semanticSearchRepository = new PostgresSemanticSearchRepository(pool);
+  const keywordSearchRepository = new PostgresKeywordSearchRepository(pool);
 
   // Ingestion: read -> cut -> embed -> save. Each piece arrives through its interface.
   const ingestDocuments = new IngestDocumentsUseCase(
@@ -63,10 +67,15 @@ export function createContainer(config: Config = defaultConfig): Container {
       chunkOverlap: config.knowledge.chunkOverlap,
     }),
     embeddingModel,
-    knowledgeRepository,
+    knowledgeWriteRepository,
   );
 
-  const searchKnowledge = new SearchKnowledgeUseCase(embedText, knowledgeRepository, config.knowledge.search);
+  const searchKnowledge = new SearchKnowledgeUseCase(
+    embedText,
+    semanticSearchRepository,
+    keywordSearchRepository,
+    config.knowledge.search,
+  );
   const knowledgeController = new KnowledgeController(searchKnowledge);
 
   // Application: the use case receives the infra through its interface

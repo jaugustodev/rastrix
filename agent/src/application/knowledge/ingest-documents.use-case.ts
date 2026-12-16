@@ -3,7 +3,7 @@ import type { DocumentChunker } from "../../domain/knowledge/document-chunker.ts
 import type { DocumentLoader } from "../../domain/knowledge/document-loader.ts";
 import type { EmbeddingModel } from "../../domain/knowledge/embedding-model.ts";
 import type { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
-import type { KnowledgeRepository } from "../../domain/knowledge/knowledge-repository.ts";
+import type { KnowledgeWriteRepository } from "../../domain/knowledge/repositories/knowledge-write-repository.ts";
 import type { IngestDocuments, IngestDocumentsResult } from "./knowledge.use-cases.ts";
 
 export class IngestDocumentsUseCase implements IngestDocuments {
@@ -11,7 +11,7 @@ export class IngestDocumentsUseCase implements IngestDocuments {
     private readonly loader: DocumentLoader,
     private readonly chunker: DocumentChunker,
     private readonly embeddingModel: EmbeddingModel,
-    private readonly repository: KnowledgeRepository,
+    private readonly repository: KnowledgeWriteRepository,
   ) {}
 
   async execute(): Promise<IngestDocumentsResult> {

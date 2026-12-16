@@ -8,15 +8,16 @@ const chunk = (position: number) =>
 
 describe("SearchKnowledgeUseCase", () => {
   const embedText = { execute: vi.fn() };
-  const repository = { replaceAll: vi.fn(), searchByMeaning: vi.fn(), searchByWords: vi.fn() };
+  const semanticSearch = { searchByMeaning: vi.fn() };
+  const keywordSearch = { searchByWords: vi.fn() };
   let useCase: SearchKnowledgeUseCase;
 
   beforeEach(() => {
     vi.resetAllMocks();
     embedText.execute.mockResolvedValue([0.1, 0.2]);
-    repository.searchByMeaning.mockResolvedValue([]);
-    repository.searchByWords.mockResolvedValue([]);
-    useCase = new SearchKnowledgeUseCase(embedText, repository, {
+    semanticSearch.searchByMeaning.mockResolvedValue([]);
+    keywordSearch.searchByWords.mockResolvedValue([]);
+    useCase = new SearchKnowledgeUseCase(embedText, semanticSearch, keywordSearch, {
       candidates: 20,
       limit: 2,
       minSimilarity: 0.15,
@@ -27,16 +28,16 @@ describe("SearchKnowledgeUseCase", () => {
     await useCase.execute("connect ECONNREFUSED");
 
     expect(embedText.execute).toHaveBeenCalledWith("connect ECONNREFUSED");
-    expect(repository.searchByMeaning).toHaveBeenCalledWith([0.1, 0.2], 20, 0.15);
-    expect(repository.searchByWords).toHaveBeenCalledWith("connect ECONNREFUSED", 20);
+    expect(semanticSearch.searchByMeaning).toHaveBeenCalledWith([0.1, 0.2], 20, 0.15);
+    expect(keywordSearch.searchByWords).toHaveBeenCalledWith("connect ECONNREFUSED", 20);
   });
 
   it("joins both lists, with the chunk found by both first", async () => {
-    repository.searchByMeaning.mockResolvedValue([
+    semanticSearch.searchByMeaning.mockResolvedValue([
       { chunk: chunk(0), similarity: 0.5 },
       { chunk: chunk(1), similarity: 0.4 },
     ]);
-    repository.searchByWords.mockResolvedValue([chunk(1)]);
+    keywordSearch.searchByWords.mockResolvedValue([chunk(1)]);
 
     const results = await useCase.execute("connect ECONNREFUSED");
 
@@ -44,7 +45,7 @@ describe("SearchKnowledgeUseCase", () => {
   });
 
   it("keeps only the best ones, up to the limit", async () => {
-    repository.searchByWords.mockResolvedValue([chunk(0), chunk(1), chunk(2)]);
+    keywordSearch.searchByWords.mockResolvedValue([chunk(0), chunk(1), chunk(2)]);
 
     const results = await useCase.execute("connect ECONNREFUSED");
 
@@ -56,6 +57,6 @@ describe("SearchKnowledgeUseCase", () => {
 
     await expect(useCase.execute("Hi")).rejects.toThrow(new EmbeddingModelError("OpenRouter is down"));
 
-    expect(repository.searchByWords).not.toHaveBeenCalled();
+    expect(keywordSearch.searchByWords).not.toHaveBeenCalled();
   });
 });
