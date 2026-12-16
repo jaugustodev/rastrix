@@ -9,4 +9,5 @@ export interface SimilarChunk {
 export interface KnowledgeRepository {
   replaceAll(documents: KnowledgeDocument[], chunks: Chunk[], embeddings: number[][]): Promise<void>;
   searchByMeaning(embedding: number[], limit: number, minSimilarity: number): Promise<SimilarChunk[]>;
+  searchByWords(text: string, limit: number): Promise<Chunk[]>;
 }

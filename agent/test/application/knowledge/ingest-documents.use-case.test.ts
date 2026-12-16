@@ -20,7 +20,7 @@ describe("IngestDocumentsUseCase", () => {
   const loader = { load: vi.fn() };
   const chunker = { split: vi.fn() };
   const embeddingModel = { embed: vi.fn() };
-  const repository = { replaceAll: vi.fn(), searchByMeaning: vi.fn() };
+  const repository = { replaceAll: vi.fn(), searchByMeaning: vi.fn(), searchByWords: vi.fn() };
   let useCase: IngestDocumentsUseCase;
 
   beforeEach(() => {

@@ -110,4 +110,30 @@ describe("PostgresKnowledgeRepository", () => {
       ]);
     });
   });
+
+  describe("searchByWords", () => {
+    it("sends the question and the limit to Postgres", async () => {
+      poolQuery.mockResolvedValue({ rows: [] });
+
+      await repository.searchByWords("connect ECONNREFUSED", 20);
+
+      expect(poolQuery).toHaveBeenCalledWith(expect.any(String), ["connect ECONNREFUSED", 20]);
+    });
+
+    it("returns the chunks in the order Postgres gave", async () => {
+      poolQuery.mockResolvedValue({
+        rows: [
+          { document_id: document.id, position: 2, content: "connect ECONNREFUSED" },
+          { document_id: document.id, position: 0, content: "connection refused" },
+        ],
+      });
+
+      const found = await repository.searchByWords("connect ECONNREFUSED", 20);
+
+      expect(found).toEqual([
+        Chunk.create({ documentId: document.id, position: 2, content: "connect ECONNREFUSED" }),
+        Chunk.create({ documentId: document.id, position: 0, content: "connection refused" }),
+      ]);
+    });
+  });
 });

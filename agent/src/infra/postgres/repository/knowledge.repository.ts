@@ -23,6 +23,17 @@ const SEARCH_BY_MEANING = `
   ORDER BY distance
 `;
 
+const SEARCH_BY_WORDS = `
+  WITH question AS (
+    SELECT replace(plainto_tsquery('english', $1)::text, ' & ', ' | ')::tsquery AS words
+  )
+  SELECT document_id, position, content
+  FROM chunks, question
+  WHERE search_text @@ words
+  ORDER BY ts_rank(search_text, words) DESC, id
+  LIMIT $2
+`;
+
 export class PostgresKnowledgeRepository implements KnowledgeRepository {
   constructor(private readonly pool: Pool) {}
 
@@ -71,6 +82,12 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     ]);
 
     return result.rows.map((row) => ({ chunk: this.#toChunk(row), similarity: row.similarity }));
+  }
+
+  async searchByWords(text: string, limit: number): Promise<Chunk[]> {
+    const result = await this.pool.query<ChunkRow>(SEARCH_BY_WORDS, [text, limit]);
+
+    return result.rows.map((row) => this.#toChunk(row));
   }
 
   #toChunk(row: ChunkRow): Chunk {
