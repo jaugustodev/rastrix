@@ -166,6 +166,30 @@ describe("OpenRouterEmbeddingModel", () => {
     );
   });
 
+  it("keeps OpenRouter's order when the vectors come without an index", async () => {
+    generate.mockResolvedValue({
+      object: "list",
+      model: "openai/text-embedding-3-small",
+      data: [
+        { object: "embedding", embedding: [1, 1, 1] },
+        { object: "embedding", embedding: [2, 2, 2] },
+      ],
+    });
+
+    expect(await embeddingModel.embed(["a", "b"])).toEqual([[1, 1, 1], [2, 2, 2]]);
+  });
+
+  it("logs a cost of 0 when OpenRouter sends no cost", async () => {
+    generate.mockResolvedValue(embeddingsFor(["a"], { promptTokens: 3, totalTokens: 3 }));
+
+    await embeddingModel.embed(["a"]);
+
+    expect(logger.info).toHaveBeenCalledWith(
+      { model: "openai/text-embedding-3-small", texts: 1, promptTokens: 3, costUsd: 0 },
+      "OpenRouter embeddings usage",
+    );
+  });
+
   it("logs the model, the number of texts, the tokens and the cost of each request", async () => {
     generate.mockResolvedValue(embeddingsFor(["a", "b"], { promptTokens: 12, totalTokens: 12, cost: 0.00000024 }));
 

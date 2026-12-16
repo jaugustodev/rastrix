@@ -121,6 +121,12 @@ describe("OpenRouterChatModel", () => {
     );
   });
 
+  it("uses the thrown value as the message when the SDK throws something that is not an Error", async () => {
+    send.mockRejectedValue("socket hang up");
+
+    await expect(chatModel.complete(messages)).rejects.toThrow(new ChatModelError("socket hang up"));
+  });
+
   it("throws ChatModelError when the model fails while generating", async () => {
     send.mockResolvedValue(answer("partial...", "error"));
 
