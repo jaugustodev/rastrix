@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Chunk } from "../../../../../src/domain/knowledge/chunk.entity.ts";
+import { KnowledgeRepositoryError } from "../../../../../src/domain/knowledge/knowledge.errors.ts";
 import { PostgresSemanticSearchRepository } from "../../../../../src/infra/postgres/repository/knowledge/semantic-search.repository.ts";
 
 const documentId = "postmortems/2026-08-22-postgres-disk-full.md";
@@ -43,5 +44,14 @@ describe("PostgresSemanticSearchRepository", () => {
         similarity: 0.41,
       },
     ]);
+  });
+
+  it("turns a database error into KnowledgeRepositoryError, keeping the cause", async () => {
+    const failure = new Error("connect ECONNREFUSED 127.0.0.1:5433");
+    query.mockRejectedValue(failure);
+
+    await expect(repository.searchByMeaning([0.1, -0.2, 0.3], 20, 0.15)).rejects.toThrow(
+      new KnowledgeRepositoryError("The knowledge base search by meaning failed", { cause: failure }),
+    );
   });
 });

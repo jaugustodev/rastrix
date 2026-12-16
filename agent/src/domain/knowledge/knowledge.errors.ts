@@ -20,8 +20,8 @@ export class EmbeddingModelError extends Error {
 }
 
 export class KnowledgeRepositoryError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = "KnowledgeRepositoryError";
   }
 }

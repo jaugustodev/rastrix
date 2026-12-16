@@ -14,6 +14,14 @@ export class PostgresKnowledgeWriteRepository implements KnowledgeWriteRepositor
       );
     }
 
+    try {
+      await this.#replace(documents, chunks, embeddings);
+    } catch (error) {
+      throw new KnowledgeRepositoryError("Saving the knowledge base failed", { cause: error });
+    }
+  }
+
+  async #replace(documents: KnowledgeDocument[], chunks: Chunk[], embeddings: number[][]): Promise<void> {
     const client = await this.pool.connect();
 
     try {

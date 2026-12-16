@@ -47,6 +47,10 @@ export const openApiDocument = {
             description: "The chat model or the embedding model failed.",
             content: jsonContent("ErrorResponse"),
           },
+          "503": {
+            description: "The knowledge base database failed.",
+            content: jsonContent("ErrorResponse"),
+          },
         },
       },
     },
@@ -98,6 +102,10 @@ export const openApiDocument = {
           },
           "502": {
             description: "The embedding model failed.",
+            content: jsonContent("ErrorResponse"),
+          },
+          "503": {
+            description: "The knowledge base database failed.",
             content: jsonContent("ErrorResponse"),
           },
         },

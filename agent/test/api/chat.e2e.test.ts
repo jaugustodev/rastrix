@@ -157,7 +157,7 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level and Postgres
     });
   });
 
-  it("returns 500 without calling the chat model when the knowledge base is down", async () => {
+  it("returns 503 without calling the chat model when the knowledge base is down", async () => {
     const sent = fakeOpenRouter(200, successBody);
     const { app, pool } = createContainer(testConfig);
     vi.spyOn(pool, "query").mockImplementation(async () => {
@@ -168,8 +168,8 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level and Postgres
       .post("/chat")
       .send({ messages: [{ role: "user", content: "Hi" }] });
 
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: "Internal server error" });
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: "The knowledge base search by meaning failed" });
     expect(sent.some(({ path }) => path.endsWith("/chat/completions"))).toBe(false);
   });
 

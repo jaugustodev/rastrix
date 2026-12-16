@@ -1,5 +1,6 @@
 import type { Pool } from "pg";
 import type { Chunk } from "../../../../domain/knowledge/chunk.entity.ts";
+import { KnowledgeRepositoryError } from "../../../../domain/knowledge/knowledge.errors.ts";
 import type { KeywordSearchRepository } from "../../../../domain/knowledge/repositories/keyword-search-repository.ts";
 import { type ChunkRow, toChunk } from "../../mappers/chunk-row.mapper.ts";
 
@@ -18,8 +19,17 @@ export class PostgresKeywordSearchRepository implements KeywordSearchRepository 
   constructor(private readonly pool: Pool) {}
 
   async searchByWords(text: string, limit: number): Promise<Chunk[]> {
-    const result = await this.pool.query<ChunkRow>(SEARCH_BY_WORDS, [text, limit]);
+    const rows = await this.#query(text, limit);
 
-    return result.rows.map(toChunk);
+    return rows.map(toChunk);
+  }
+
+  async #query(text: string, limit: number): Promise<ChunkRow[]> {
+    try {
+      const result = await this.pool.query<ChunkRow>(SEARCH_BY_WORDS, [text, limit]);
+      return result.rows;
+    } catch (error) {
+      throw new KnowledgeRepositoryError("The knowledge base search by words failed", { cause: error });
+    }
   }
 }

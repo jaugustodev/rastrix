@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { ChatModelError, InvalidChatMessageError } from "../../domain/chat/chat.errors.ts";
-import { EmbeddingModelError } from "../../domain/knowledge/knowledge.errors.ts";
+import { EmbeddingModelError, KnowledgeRepositoryError } from "../../domain/knowledge/knowledge.errors.ts";
 import type { Logger } from "../../shared/logger.ts";
 
 export function createErrorHandler(logger: Logger): ErrorRequestHandler {
@@ -19,6 +19,12 @@ export function createErrorHandler(logger: Logger): ErrorRequestHandler {
     if (err instanceof EmbeddingModelError) {
       logger.error({ err }, "Embedding model failed");
       res.status(502).json({ error: err.message });
+      return;
+    }
+
+    if (err instanceof KnowledgeRepositoryError) {
+      logger.error({ err }, "Knowledge base failed");
+      res.status(503).json({ error: err.message });
       return;
     }
 

@@ -63,11 +63,22 @@ describe("PostgresKnowledgeWriteRepository", () => {
       }
     });
 
-    await expect(repository.replaceAll([document], [chunk], [[0.1, -0.2, 0.3]])).rejects.toBe(failure);
+    await expect(repository.replaceAll([document], [chunk], [[0.1, -0.2, 0.3]])).rejects.toThrow(
+      new KnowledgeRepositoryError("Saving the knowledge base failed", { cause: failure }),
+    );
 
     expect(query).toHaveBeenLastCalledWith("ROLLBACK");
     expect(query).not.toHaveBeenCalledWith("COMMIT");
     expect(release).toHaveBeenCalledOnce();
+  });
+
+  it("turns a connection failure into KnowledgeRepositoryError, keeping the cause", async () => {
+    const failure = new Error("connect ECONNREFUSED 127.0.0.1:5433");
+    connect.mockRejectedValue(failure);
+
+    await expect(repository.replaceAll([document], [chunk], [[0.1, -0.2, 0.3]])).rejects.toThrow(
+      new KnowledgeRepositoryError("Saving the knowledge base failed", { cause: failure }),
+    );
   });
 
   it("rejects chunks and embeddings of different sizes before touching the database", async () => {
