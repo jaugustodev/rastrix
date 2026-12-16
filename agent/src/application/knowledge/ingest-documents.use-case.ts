@@ -15,7 +15,7 @@ export class IngestDocumentsUseCase implements IngestDocuments {
   ) {}
 
   async execute(): Promise<IngestDocumentsResult> {
-    // 1. Read the .md files
+    // 1. Read the documents
     const documents: KnowledgeDocument[] = await this.loader.load();
 
     // 2. Cut every document into chunks

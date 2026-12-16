@@ -21,8 +21,8 @@ export class KnowledgeDocument {
   }
 
   static create(input: CreateKnowledgeDocumentInput): KnowledgeDocument {
-    if (!input.id.endsWith(".md")) {
-      throw new InvalidKnowledgeDocumentError(`Only Markdown documents are supported: "${input.id}"`);
+    if (input.id.trim() === "") {
+      throw new InvalidKnowledgeDocumentError("Document id is required");
     }
 
     if (input.type.trim() === "") {
