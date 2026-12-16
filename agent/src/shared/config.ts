@@ -71,7 +71,7 @@ export const config: Config = {
     ].join("\n"),
   },
   openRouter: {
-    apiKey: process.env.OPENROUTER_API_KEY!,
+    apiKey: process.env.OPENROUTER_API_KEY ?? "",
     httpReferer: "https://github.com/jaugustodev/rastrix",
     appTitle: "Rastrix",
     models,
