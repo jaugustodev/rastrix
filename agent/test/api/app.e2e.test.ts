@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
+import { openApiDocument } from "../../src/api/docs/openapi.ts";
 import { createContainer } from "../../src/container.ts";
 import { config } from "../../src/shared/config.ts";
 import type { Config } from "../../src/shared/config.ts";
@@ -33,6 +34,12 @@ function fakeOpenRouter(chatStatus: number, chatBody: unknown) {
 
 function fakePostgres(pool: Pool, rows: object[]) {
   return vi.spyOn(pool, "query").mockImplementation(async () => ({ rows }));
+}
+
+function failPostgres(pool: Pool) {
+  return vi.spyOn(pool, "query").mockImplementation(async () => {
+    throw new Error("connect ECONNREFUSED 127.0.0.1:5433");
+  });
 }
 
 const testConfig: Config = {
@@ -160,9 +167,7 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level and Postgres
   it("returns 503 without calling the chat model when the knowledge base is down", async () => {
     const sent = fakeOpenRouter(200, successBody);
     const { app, pool } = createContainer(testConfig);
-    vi.spyOn(pool, "query").mockImplementation(async () => {
-      throw new Error("connect ECONNREFUSED 127.0.0.1:5433");
-    });
+    failPostgres(pool);
 
     const res = await request(app)
       .post("/chat")
@@ -183,6 +188,82 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level and Postgres
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: "The last message must be from the user" });
+  });
+});
+
+describe("POST /knowledge/search (whole app, OpenRouter faked at the HTTP level and Postgres at the pool)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("embeds the text, searches both ways and returns the chunks found", async () => {
+    const sent = fakeOpenRouter(200, successBody);
+    const { app, pool } = createContainer(testConfig);
+    fakePostgres(pool, [diskChunk]);
+
+    const res = await request(app).post("/knowledge/search").send({ text: "disk full" });
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.body).toMatchObject({ input: ["disk full"] });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      results: [
+        {
+          documentId: "postmortems/disk.md",
+          position: 0,
+          score: 2 / 61,
+          similarity: 0.5,
+          content: "The disk filled up.",
+        },
+      ],
+    });
+  });
+
+  it("returns 503 when the knowledge base is down", async () => {
+    fakeOpenRouter(200, successBody);
+    const { app, pool } = createContainer(testConfig);
+    failPostgres(pool);
+
+    const res = await request(app).post("/knowledge/search").send({ text: "disk full" });
+
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: "The knowledge base search by meaning failed" });
+  });
+});
+
+describe("POST /embeddings (whole app, OpenRouter faked at the HTTP level)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("returns the embedding of the text", async () => {
+    fakeOpenRouter(200, successBody);
+    const { app } = createContainer(testConfig);
+
+    const res = await request(app).post("/embeddings").send({ text: "disk full" });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ dimensions: 3, embedding: [0.1, 0.2, 0.3] });
+  });
+});
+
+describe("API docs and unknown routes (whole app)", () => {
+  it("serves the OpenAPI document", async () => {
+    const { app } = createContainer(testConfig);
+
+    const res = await request(app).get("/openapi.json");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(openApiDocument);
+  });
+
+  it("serves the API reference page", async () => {
+    const { app } = createContainer(testConfig);
+
+    const res = await request(app).get("/docs");
+
+    expect(res.status).toBe(200);
+    expect(res.type).toBe("text/html");
   });
 
   it("returns 404 for an unknown route", async () => {
