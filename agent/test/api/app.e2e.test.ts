@@ -191,46 +191,6 @@ describe("POST /chat (whole app, OpenRouter faked at the HTTP level and Postgres
   });
 });
 
-describe("POST /knowledge/search (whole app, OpenRouter faked at the HTTP level and Postgres at the pool)", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("embeds the text, searches both ways and returns the chunks found", async () => {
-    const sent = fakeOpenRouter(200, successBody);
-    const { app, pool } = createContainer(testConfig);
-    fakePostgres(pool, [diskChunk]);
-
-    const res = await request(app).post("/knowledge/search").send({ text: "disk full" });
-
-    expect(sent).toHaveLength(1);
-    expect(sent[0]?.body).toMatchObject({ input: ["disk full"] });
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      results: [
-        {
-          documentId: "postmortems/disk.md",
-          position: 0,
-          score: 2 / 61,
-          similarity: 0.5,
-          content: "The disk filled up.",
-        },
-      ],
-    });
-  });
-
-  it("returns 503 when the knowledge base is down", async () => {
-    fakeOpenRouter(200, successBody);
-    const { app, pool } = createContainer(testConfig);
-    failPostgres(pool);
-
-    const res = await request(app).post("/knowledge/search").send({ text: "disk full" });
-
-    expect(res.status).toBe(503);
-    expect(res.body).toEqual({ error: "The knowledge base search by meaning failed" });
-  });
-});
-
 describe("API docs and unknown routes (whole app)", () => {
   it("serves the OpenAPI document", async () => {
     const { app } = createContainer(testConfig);

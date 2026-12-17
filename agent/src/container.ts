@@ -3,7 +3,6 @@ import type { Express } from "express";
 import type { Pool } from "pg";
 import { createApp } from "./api/app.ts";
 import { ChatController } from "./api/controllers/chat.controller.ts";
-import { KnowledgeController } from "./api/controllers/knowledge.controller.ts";
 import { createRouter } from "./api/routes.ts";
 import { SendChatMessageUseCase } from "./application/chat/send-chat-message.use-case.ts";
 import type { IngestDocuments } from "./application/contracts/knowledge/ingest-documents.ts";
@@ -70,7 +69,6 @@ export function createContainer(config: Config = defaultConfig): Container {
     keywordSearchRepository,
     config.knowledge.search,
   );
-  const knowledgeController = new KnowledgeController(searchKnowledge);
 
   // Chat
   const sendChatMessage = new SendChatMessageUseCase(
@@ -80,7 +78,7 @@ export function createContainer(config: Config = defaultConfig): Container {
   );
   const chatController = new ChatController(sendChatMessage);
 
-  const app = createApp(createRouter(chatController, knowledgeController), logger);
+  const app = createApp(createRouter(chatController), logger);
 
   return { app, pool, ingestDocuments };
 }
