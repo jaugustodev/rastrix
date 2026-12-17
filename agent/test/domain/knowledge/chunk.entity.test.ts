@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Chunk, type CreateChunkInput } from "../../../src/domain/knowledge/chunk.entity.ts";
+import { Chunk } from "../../../src/domain/knowledge/chunk.entity.ts";
+import type { CreateChunkInput } from "../../../src/domain/contracts/knowledge/chunk.ts";
 import { InvalidChunkError } from "../../../src/domain/knowledge/knowledge.errors.ts";
 
 const validInput: CreateChunkInput = {

@@ -1,10 +1,5 @@
+import type { CreateSearchResultInput } from "../contracts/knowledge/search-result.ts";
 import type { Chunk } from "./chunk.entity.ts";
-
-export interface CreateSearchResultInput {
-  chunk: Chunk;
-  score: number;
-  similarity: number | null;
-}
 
 export class SearchResult {
   readonly chunk: Chunk;

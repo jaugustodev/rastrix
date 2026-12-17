@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import type { SendChatMessage } from "../../application/chat/interfaces/send-chat-message.ts";
+import type { SendChatMessage } from "../../application/contracts/chat/send-chat-message.ts";
 import type { ChatMessage } from "../../domain/chat/chat-message.entity.ts";
 import { toChatMessageResponse } from "../mappers/chat-message.mapper.ts";
 import { sendChatMessageSchema } from "../schemas/chat.schema.ts";

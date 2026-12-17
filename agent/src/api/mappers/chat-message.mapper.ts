@@ -1,10 +1,5 @@
-import type { ChatMessage, ChatRole } from "../../domain/chat/chat-message.entity.ts";
-
-export interface ChatMessageResponse {
-  role: ChatRole;
-  content: string;
-  model: string | undefined;
-}
+import type { ChatMessage } from "../../domain/chat/chat-message.entity.ts";
+import type { ChatMessageResponse } from "../contracts/chat-message-response.ts";
 
 export function toChatMessageResponse(message: ChatMessage): ChatMessageResponse {
   return {

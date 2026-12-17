@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { DocumentLoader } from "../../application/knowledge/interfaces/document-loader.ts";
+import type { DocumentLoader } from "../../application/contracts/knowledge/document-loader.ts";
 import { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
 
 const DEFAULT_TYPE = "general";

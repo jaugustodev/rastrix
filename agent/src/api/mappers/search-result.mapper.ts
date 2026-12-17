@@ -1,12 +1,5 @@
 import type { SearchResult } from "../../domain/knowledge/search-result.entity.ts";
-
-export interface SearchResultResponse {
-  documentId: string;
-  position: number;
-  score: number;
-  similarity: number | null;
-  content: string;
-}
+import type { SearchResultResponse } from "../contracts/search-result-response.ts";
 
 export function toSearchResultResponse(result: SearchResult): SearchResultResponse {
   return {

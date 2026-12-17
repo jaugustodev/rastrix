@@ -1,7 +1,7 @@
 import type { OpenRouter } from "@openrouter/sdk";
 import { ChatController } from "../api/controllers/chat.controller.ts";
 import { SendChatMessageUseCase } from "../application/chat/send-chat-message.use-case.ts";
-import type { SearchKnowledge } from "../application/knowledge/interfaces/search-knowledge.ts";
+import type { SearchKnowledge } from "../application/contracts/knowledge/search-knowledge.ts";
 import { OpenRouterChatModel } from "../infra/openrouter/openrouter-chat.model.ts";
 import type { Config } from "../shared/config.ts";
 import type { Logger } from "../shared/logger.ts";

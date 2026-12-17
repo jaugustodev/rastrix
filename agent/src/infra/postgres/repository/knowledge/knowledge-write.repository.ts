@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import type { KnowledgeWriteRepository } from "../../../../application/knowledge/interfaces/knowledge-write-repository.ts";
+import type { KnowledgeWriteRepository } from "../../../../application/contracts/knowledge/knowledge-write-repository.ts";
 import type { Chunk } from "../../../../domain/knowledge/chunk.entity.ts";
 import type { KnowledgeDocument } from "../../../../domain/knowledge/knowledge-document.entity.ts";
 import { KnowledgeRepositoryError } from "../../../../domain/knowledge/knowledge.errors.ts";

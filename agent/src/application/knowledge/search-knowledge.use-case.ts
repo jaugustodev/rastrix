@@ -1,11 +1,11 @@
 import { EmbeddingModelError } from "../../domain/knowledge/knowledge.errors.ts";
 import { reciprocalRankFusion } from "../../domain/knowledge/reciprocal-rank-fusion.ts";
 import type { SearchResult } from "../../domain/knowledge/search-result.entity.ts";
-import type { EmbeddingModel } from "./interfaces/embedding-model.ts";
-import type { KeywordSearchRepository } from "./interfaces/keyword-search-repository.ts";
-import type { SearchConfig } from "./interfaces/search-config.ts";
-import type { SearchKnowledge } from "./interfaces/search-knowledge.ts";
-import type { SemanticSearchRepository } from "./interfaces/semantic-search-repository.ts";
+import type { EmbeddingModel } from "../contracts/knowledge/embedding-model.ts";
+import type { KeywordSearchRepository } from "../contracts/knowledge/keyword-search-repository.ts";
+import type { SearchConfig } from "../contracts/knowledge/search-config.ts";
+import type { SearchKnowledge } from "../contracts/knowledge/search-knowledge.ts";
+import type { SemanticSearchRepository } from "../contracts/knowledge/semantic-search-repository.ts";
 
 export class SearchKnowledgeUseCase implements SearchKnowledge {
   constructor(

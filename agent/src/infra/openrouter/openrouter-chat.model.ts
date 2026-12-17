@@ -1,5 +1,5 @@
 import type { OpenRouter } from "@openrouter/sdk";
-import type { ChatModel } from "../../application/chat/interfaces/chat-model.ts";
+import type { ChatModel } from "../../application/contracts/chat/chat-model.ts";
 import { ChatMessage } from "../../domain/chat/chat-message.entity.ts";
 import type { OpenRouterConfig } from "../../shared/config.ts";
 import type { ChatResult } from "@openrouter/sdk/models";

@@ -1,8 +1,9 @@
 import type { Pool } from "pg";
-import type { KeywordSearchRepository } from "../../../../application/knowledge/interfaces/keyword-search-repository.ts";
+import type { KeywordSearchRepository } from "../../../../application/contracts/knowledge/keyword-search-repository.ts";
 import type { Chunk } from "../../../../domain/knowledge/chunk.entity.ts";
 import { KnowledgeRepositoryError } from "../../../../domain/knowledge/knowledge.errors.ts";
-import { type ChunkRow, toChunk } from "../../mappers/chunk-row.mapper.ts";
+import type { ChunkRow } from "../../../contracts/postgres/chunk-row.ts";
+import { toChunk } from "../../mappers/chunk-row.mapper.ts";
 
 const SEARCH_BY_WORDS = `
   WITH question AS (

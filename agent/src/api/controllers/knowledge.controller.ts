@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import type { SearchKnowledge } from "../../application/knowledge/interfaces/search-knowledge.ts";
+import type { SearchKnowledge } from "../../application/contracts/knowledge/search-knowledge.ts";
 import type { SearchResult } from "../../domain/knowledge/search-result.entity.ts";
 import { toSearchResultResponse } from "../mappers/search-result.mapper.ts";
 import { searchKnowledgeSchema } from "../schemas/knowledge.schema.ts";

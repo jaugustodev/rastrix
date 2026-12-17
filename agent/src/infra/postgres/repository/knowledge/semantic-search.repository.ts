@@ -1,8 +1,9 @@
 import type { Pool } from "pg";
-import type { SemanticSearchRepository } from "../../../../application/knowledge/interfaces/semantic-search-repository.ts";
+import type { SemanticSearchRepository } from "../../../../application/contracts/knowledge/semantic-search-repository.ts";
+import type { SimilarChunk } from "../../../../domain/contracts/knowledge/similar-chunk.ts";
 import { KnowledgeRepositoryError } from "../../../../domain/knowledge/knowledge.errors.ts";
-import { type ChunkRow, toChunk } from "../../mappers/chunk-row.mapper.ts";
-import type { SimilarChunk } from "../../../../domain/knowledge/reciprocal-rank-fusion.ts";
+import type { SimilarChunkRow } from "../../../contracts/postgres/chunk-row.ts";
+import { toChunk } from "../../mappers/chunk-row.mapper.ts";
 
 const SEARCH_BY_MEANING = `
   WITH nearest AS MATERIALIZED (
@@ -16,8 +17,6 @@ const SEARCH_BY_MEANING = `
   WHERE 1 - distance >= $3
   ORDER BY distance
 `;
-
-type SimilarChunkRow = ChunkRow & { similarity: number };
 
 export class PostgresSemanticSearchRepository implements SemanticSearchRepository {
   constructor(private readonly pool: Pool) {}

@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  type CreateKnowledgeDocumentInput,
-  KnowledgeDocument,
-} from "../../../src/domain/knowledge/knowledge-document.entity.ts";
+import type { CreateKnowledgeDocumentInput } from "../../../src/domain/contracts/knowledge/knowledge-document.ts";
+import { KnowledgeDocument } from "../../../src/domain/knowledge/knowledge-document.entity.ts";
 import { InvalidKnowledgeDocumentError } from "../../../src/domain/knowledge/knowledge.errors.ts";
 
 const validInput: CreateKnowledgeDocumentInput = {

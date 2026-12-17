@@ -3,7 +3,7 @@ import type {
   CreateEmbeddingsResponse,
   CreateEmbeddingsResponseBody,
 } from "@openrouter/sdk/models/operations";
-import type { EmbeddingModel } from "../../application/knowledge/interfaces/embedding-model.ts";
+import type { EmbeddingModel } from "../../application/contracts/knowledge/embedding-model.ts";
 import { EmbeddingModelError } from "../../domain/knowledge/knowledge.errors.ts";
 import type { EmbeddingConfig } from "../../shared/config.ts";
 import type { Logger } from "../../shared/logger.ts";

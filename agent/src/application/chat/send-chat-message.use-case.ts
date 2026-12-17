@@ -1,10 +1,10 @@
 import { ChatMessage } from "../../domain/chat/chat-message.entity.ts";
-import type { CreateChatMessageInput } from "../../domain/chat/chat-message.entity.ts";
+import type { CreateChatMessageInput } from "../../domain/contracts/chat/chat-message.ts";
 import { InvalidChatMessageError } from "../../domain/chat/chat.errors.ts";
 import type { SearchResult } from "../../domain/knowledge/search-result.entity.ts";
-import type { SearchKnowledge } from "../knowledge/interfaces/search-knowledge.ts";
-import type { ChatModel } from "./interfaces/chat-model.ts";
-import type { SendChatMessage } from "./interfaces/send-chat-message.ts";
+import type { ChatModel } from "../contracts/chat/chat-model.ts";
+import type { SendChatMessage } from "../contracts/chat/send-chat-message.ts";
+import type { SearchKnowledge } from "../contracts/knowledge/search-knowledge.ts";
 
 export class SendChatMessageUseCase implements SendChatMessage {
   constructor(

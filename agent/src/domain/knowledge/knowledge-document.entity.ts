@@ -1,11 +1,5 @@
+import type { CreateKnowledgeDocumentInput } from "../contracts/knowledge/knowledge-document.ts";
 import { InvalidKnowledgeDocumentError } from "./knowledge.errors.ts";
-
-export interface CreateKnowledgeDocumentInput {
-  id: string;
-  type: string;
-  title: string;
-  content: string;
-}
 
 export class KnowledgeDocument {
   readonly id: string;

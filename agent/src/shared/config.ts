@@ -1,5 +1,5 @@
 import type { ProviderPreferences } from "@openrouter/sdk/models";
-import type { SearchConfig } from "../application/knowledge/interfaces/search-config.ts";
+import type { SearchConfig } from "../application/contracts/knowledge/search-config.ts";
 
 export interface OpenRouterConfig {
   apiKey: string;
