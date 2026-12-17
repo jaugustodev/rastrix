@@ -1,11 +1,5 @@
+import type { CreateKnowledgeDocumentInput } from "../contracts/knowledge/knowledge-document.ts";
 import { InvalidKnowledgeDocumentError } from "./knowledge.errors.ts";
-
-export interface CreateKnowledgeDocumentInput {
-  id: string;
-  type: string;
-  title: string;
-  content: string;
-}
 
 export class KnowledgeDocument {
   readonly id: string;
@@ -21,8 +15,8 @@ export class KnowledgeDocument {
   }
 
   static create(input: CreateKnowledgeDocumentInput): KnowledgeDocument {
-    if (!input.id.endsWith(".md")) {
-      throw new InvalidKnowledgeDocumentError(`Only Markdown documents are supported: "${input.id}"`);
+    if (input.id.trim() === "") {
+      throw new InvalidKnowledgeDocumentError("Document id is required");
     }
 
     if (input.type.trim() === "") {

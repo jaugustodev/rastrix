@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IngestDocumentsUseCase } from "../../../src/application/knowledge/ingest-documents.use-case.ts";
 import { Chunk } from "../../../src/domain/knowledge/chunk.entity.ts";
 import { KnowledgeDocument } from "../../../src/domain/knowledge/knowledge-document.entity.ts";
-import { EmbeddingModelError } from "../../../src/domain/knowledge/knowledge.errors.ts";
+import { EmbeddingModelError, KnowledgeRepositoryError } from "../../../src/domain/knowledge/knowledge.errors.ts";
 
 const document = KnowledgeDocument.create({
   id: "postmortems/2026-08-22-postgres-disk-full.md",
@@ -49,5 +49,13 @@ describe("IngestDocumentsUseCase", () => {
     await expect(useCase.execute()).rejects.toThrow(new EmbeddingModelError("OpenRouter is down"));
 
     expect(repository.replaceAll).not.toHaveBeenCalled();
+  });
+
+  it("fails when saving the base fails", async () => {
+    repository.replaceAll.mockRejectedValue(new KnowledgeRepositoryError("Saving the knowledge base failed"));
+
+    await expect(useCase.execute()).rejects.toThrow(
+      new KnowledgeRepositoryError("Saving the knowledge base failed"),
+    );
   });
 });

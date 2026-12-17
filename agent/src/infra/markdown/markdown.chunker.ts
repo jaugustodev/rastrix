@@ -1,12 +1,8 @@
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import type { DocumentChunker } from "../../application/contracts/knowledge/document-chunker.ts";
 import { Chunk } from "../../domain/knowledge/chunk.entity.ts";
-import type { DocumentChunker } from "../../domain/knowledge/document-chunker.ts";
 import type { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
-
-export interface ChunkingConfig {
-  chunkSize: number;
-  chunkOverlap: number;
-}
+import type { ChunkingConfig } from "../contracts/markdown/chunking-config.ts";
 
 export class MarkdownChunker implements DocumentChunker {
   readonly #splitter: RecursiveCharacterTextSplitter;

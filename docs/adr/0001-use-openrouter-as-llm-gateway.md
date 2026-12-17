@@ -19,7 +19,7 @@ The forces behind this decision:
 
 Route all LLM calls through [OpenRouter](https://openrouter.ai) using the official `@openrouter/sdk`.
 
-The provider stays behind the `ChatModel` port (`agent/src/domain/chat/chat-model.ts`). Only `OpenRouterChatModel` (`agent/src/infra/openrouter/`) imports OpenRouter code.
+The provider stays behind the `ChatModel` port (`agent/src/application/chat/interfaces/chat-model.ts`). Only `OpenRouterChatModel` (`agent/src/infra/openrouter/`) imports OpenRouter code.
 
 Key integration choices:
 

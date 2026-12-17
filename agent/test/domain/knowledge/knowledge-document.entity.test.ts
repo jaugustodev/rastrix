@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  type CreateKnowledgeDocumentInput,
-  KnowledgeDocument,
-} from "../../../src/domain/knowledge/knowledge-document.entity.ts";
+import type { CreateKnowledgeDocumentInput } from "../../../src/domain/contracts/knowledge/knowledge-document.ts";
+import { KnowledgeDocument } from "../../../src/domain/knowledge/knowledge-document.entity.ts";
 import { InvalidKnowledgeDocumentError } from "../../../src/domain/knowledge/knowledge.errors.ts";
 
 const validInput: CreateKnowledgeDocumentInput = {
@@ -42,15 +40,19 @@ describe("KnowledgeDocument", () => {
 
   describe("id", () => {
     it.each([
-      { id: "playbooks/disk.pdf" },
-      { id: "playbooks/disk.txt" },
-      { id: "playbooks/disk" },
-      { id: "playbooks/disk.md.bak" },
-      { id: "" },
-    ])('rejects "$id" because it is not a Markdown file', ({ id }) => {
+      { description: "empty", id: "" },
+      { description: "only spaces", id: "   " },
+      { description: "only tabs and line breaks", id: "\t\n" },
+    ])("rejects an id that is $description", ({ id }) => {
       expect(() => KnowledgeDocument.create({ ...validInput, id })).toThrow(
-        new InvalidKnowledgeDocumentError(`Only Markdown documents are supported: "${id}"`),
+        new InvalidKnowledgeDocumentError("Document id is required"),
       );
+    });
+
+    it("accepts any file format, because choosing the files is the loader's job", () => {
+      const document = KnowledgeDocument.create({ ...validInput, id: "playbooks/postgres-disk-full.pdf" });
+
+      expect(document.id).toBe("playbooks/postgres-disk-full.pdf");
     });
   });
 

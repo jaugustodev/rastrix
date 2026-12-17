@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Chunk, type CreateChunkInput } from "../../../src/domain/knowledge/chunk.entity.ts";
+import { Chunk } from "../../../src/domain/knowledge/chunk.entity.ts";
+import type { CreateChunkInput } from "../../../src/domain/contracts/knowledge/chunk.ts";
 import { InvalidChunkError } from "../../../src/domain/knowledge/knowledge.errors.ts";
 
 const validInput: CreateChunkInput = {
@@ -38,6 +39,12 @@ describe("Chunk", () => {
       expect(() => Chunk.create({ ...validInput, position: 1.5 })).toThrow(
         new InvalidChunkError("Invalid chunk position: 1.5"),
       );
+    });
+  });
+
+  describe("id", () => {
+    it("joins the document and the position, so it is different for every chunk", () => {
+      expect(Chunk.create(validInput).id).toBe("playbooks/postgres-disk-full.md#2");
     });
   });
 });

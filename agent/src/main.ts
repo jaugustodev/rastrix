@@ -1,4 +1,5 @@
 import { createContainer } from "./container.ts";
+import { logger } from "./infra/observability/logger.ts";
 import { config } from "./shared/config.ts";
 
 if (config.openRouter.apiKey === "") {
@@ -8,7 +9,7 @@ if (config.openRouter.apiKey === "") {
 const { app } = createContainer(config);
 
 app.listen(config.port, () => {
-  console.info(`Agent running at http://localhost:${config.port}`);
-  console.info(`Models: ${config.openRouter.models.join(", ")}`);
-  console.info(`Provider sort: ${JSON.stringify(config.openRouter.provider.sort)}`);
+  logger.info(`Agent running at http://localhost:${config.port}`);
+  logger.info(`Models: ${config.openRouter.models.join(", ")}`);
+  logger.info(`Provider sort: ${JSON.stringify(config.openRouter.provider.sort)}`);
 });

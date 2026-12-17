@@ -3,18 +3,20 @@ import type { Express } from "express";
 import type { Pool } from "pg";
 import { createApp } from "./api/app.ts";
 import { ChatController } from "./api/controllers/chat.controller.ts";
-import { EmbeddingController } from "./api/controllers/embedding.controller.ts";
 import { createRouter } from "./api/routes.ts";
 import { SendChatMessageUseCase } from "./application/chat/send-chat-message.use-case.ts";
-import { EmbedTextUseCase } from "./application/knowledge/embed-text.use-case.ts";
+import type { IngestDocuments } from "./application/contracts/knowledge/ingest-documents.ts";
 import { IngestDocumentsUseCase } from "./application/knowledge/ingest-documents.use-case.ts";
-import type { IngestDocuments } from "./application/knowledge/knowledge.use-cases.ts";
+import { SearchKnowledgeUseCase } from "./application/knowledge/search-knowledge.use-case.ts";
 import { MarkdownDocumentLoader } from "./infra/markdown/markdown-document.loader.ts";
 import { MarkdownChunker } from "./infra/markdown/markdown.chunker.ts";
+import { logger } from "./infra/observability/logger.ts";
 import { OpenRouterChatModel } from "./infra/openrouter/openrouter-chat.model.ts";
 import { OpenRouterEmbeddingModel } from "./infra/openrouter/openrouter-embedding.model.ts";
 import { createPool } from "./infra/postgres/pool.ts";
-import { PostgresKnowledgeRepository } from "./infra/postgres/repository/knowledge.repository.ts";
+import { PostgresKeywordSearchRepository } from "./infra/postgres/repository/knowledge/keyword-search.repository.ts";
+import { PostgresKnowledgeWriteRepository } from "./infra/postgres/repository/knowledge/knowledge-write.repository.ts";
+import { PostgresSemanticSearchRepository } from "./infra/postgres/repository/knowledge/semantic-search.repository.ts";
 import { config as defaultConfig } from "./shared/config.ts";
 import type { Config } from "./shared/config.ts";
 
@@ -25,7 +27,7 @@ export interface Container {
 }
 
 export function createContainer(config: Config = defaultConfig): Container {
-  // Infra: the OpenRouter SDK client and our adapter around it
+  // Infra: the OpenRouter SDK client and our adapters around it
   const openRouter = new OpenRouter({
     apiKey: config.openRouter.apiKey,
     httpReferer: config.openRouter.httpReferer,
@@ -42,27 +44,16 @@ export function createContainer(config: Config = defaultConfig): Container {
       retryConnectionErrors: true, // also retry network errors
     },
   });
-  const chatModel = new OpenRouterChatModel(openRouter, config.openRouter, console);
-
-  // Application: the use case receives the infra through its interface
-  const sendChatMessage = new SendChatMessageUseCase(
-    chatModel,
-    config.chat.systemPrompt,
-  );
-
-  // API: the controller receives the use case through its interface
-  const chatController = new ChatController(sendChatMessage);
-
-  // Knowledge: adapter -> use case -> controller, each one receives the previous through its interface
-  const embeddingModel = new OpenRouterEmbeddingModel(openRouter, config.embedding, console);
-  const embedText = new EmbedTextUseCase(embeddingModel);
-  const embeddingController = new EmbeddingController(embedText);
+  const chatModel = new OpenRouterChatModel(openRouter, config.openRouter, logger);
+  const embeddingModel = new OpenRouterEmbeddingModel(openRouter, config.embedding, logger);
 
   // Postgres: the app's only pool, created once here. Every Postgres repository receives this same pool.
-  const pool = createPool(config.database, console);
-  const knowledgeRepository = new PostgresKnowledgeRepository(pool);
+  const pool = createPool(config.database, logger);
+  const knowledgeWriteRepository = new PostgresKnowledgeWriteRepository(pool);
+  const semanticSearchRepository = new PostgresSemanticSearchRepository(pool);
+  const keywordSearchRepository = new PostgresKeywordSearchRepository(pool);
 
-  // Ingestion: read -> cut -> embed -> save. Each piece arrives through its interface.
+  // Knowledge: ingestion and hybrid search
   const ingestDocuments = new IngestDocumentsUseCase(
     new MarkdownDocumentLoader(config.knowledge.dir),
     new MarkdownChunker({
@@ -70,10 +61,24 @@ export function createContainer(config: Config = defaultConfig): Container {
       chunkOverlap: config.knowledge.chunkOverlap,
     }),
     embeddingModel,
-    knowledgeRepository,
+    knowledgeWriteRepository,
+  );
+  const searchKnowledge = new SearchKnowledgeUseCase(
+    embeddingModel,
+    semanticSearchRepository,
+    keywordSearchRepository,
+    config.knowledge.search,
   );
 
-  const app = createApp(createRouter(chatController, embeddingController), console);
+  // Chat
+  const sendChatMessage = new SendChatMessageUseCase(
+    chatModel,
+    searchKnowledge,
+    config.chat.systemPrompt,
+  );
+  const chatController = new ChatController(sendChatMessage);
+
+  const app = createApp(createRouter(chatController), logger);
 
   return { app, pool, ingestDocuments };
 }

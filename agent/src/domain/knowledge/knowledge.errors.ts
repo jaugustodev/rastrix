@@ -1,15 +1,15 @@
 export class InvalidKnowledgeDocumentError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "InvalidKnowledgeDocumentError"
-    }
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidKnowledgeDocumentError";
+  }
 }
 
 export class InvalidChunkError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "InvalidChunkError"
-    }
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidChunkError";
+  }
 }
 
 export class EmbeddingModelError extends Error {
@@ -20,8 +20,8 @@ export class EmbeddingModelError extends Error {
 }
 
 export class KnowledgeRepositoryError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = "KnowledgeRepositoryError";
-    }
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "KnowledgeRepositoryError";
+  }
 }

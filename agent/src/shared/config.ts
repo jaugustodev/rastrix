@@ -1,4 +1,5 @@
 import type { ProviderPreferences } from "@openrouter/sdk/models";
+import type { SearchConfig } from "../application/contracts/knowledge/search-config.ts";
 
 export interface OpenRouterConfig {
   apiKey: string;
@@ -28,6 +29,7 @@ export interface KnowledgeConfig {
   dir: string;
   chunkSize: number;
   chunkOverlap: number;
+  search: SearchConfig;
 }
 
 export interface Config {
@@ -53,12 +55,23 @@ const models = (process.env.CHAT_MODELS ?? "openrouter/free")
 export const config: Config = {
   port,
   chat: {
-    systemPrompt:
-      "You are Rastrix, an assistant for SRE and incident investigation. " +
+    systemPrompt: [
+      "You are Rastrix, an assistant for SRE and incident investigation.",
       "Answer clearly and briefly, in the same language as the question.",
+      "",
+      "Rules:",
+      "1. Only help with SRE, observability and incidents. For any other subject, say that you only help " +
+        "with SRE and incident investigation, and answer nothing else.",
+      "2. You may explain general SRE concepts (for example, what p95 or a timeout is) with your own knowledge.",
+      "3. Anything about our systems, incidents, deploys, versions, dates or numbers must come only from the " +
+        "knowledge base documents below. Cite the file of each fact in brackets, " +
+        "like [postmortems/2026-08-22-postgres-disk-full.md].",
+      "4. If the documents do not have the answer, say that you did not find it in the knowledge base. Never guess.",
+      "5. You have no access to live data (current metrics, logs or deploys). If you are asked for it, say so.",
+    ].join("\n"),
   },
   openRouter: {
-    apiKey: process.env.OPENROUTER_API_KEY!,
+    apiKey: process.env.OPENROUTER_API_KEY ?? "",
     httpReferer: "https://github.com/jaugustodev/rastrix",
     appTitle: "Rastrix",
     models,
@@ -94,5 +107,10 @@ export const config: Config = {
     // Each chunk has at most 1000 characters; 200 of them repeat in the next chunk
     chunkSize: 1000,
     chunkOverlap: 200,
+    search: {
+      candidates: 20,
+      limit: 5,
+      minSimilarity: 0.15,
+    },
   },
 };

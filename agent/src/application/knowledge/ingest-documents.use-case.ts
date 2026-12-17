@@ -1,21 +1,21 @@
 import type { Chunk } from "../../domain/knowledge/chunk.entity.ts";
-import type { DocumentChunker } from "../../domain/knowledge/document-chunker.ts";
-import type { DocumentLoader } from "../../domain/knowledge/document-loader.ts";
-import type { EmbeddingModel } from "../../domain/knowledge/embedding-model.ts";
 import type { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
-import type { KnowledgeRepository } from "../../domain/knowledge/knowledge-repository.ts";
-import type { IngestDocuments, IngestDocumentsResult } from "./knowledge.use-cases.ts";
+import type { DocumentChunker } from "../contracts/knowledge/document-chunker.ts";
+import type { DocumentLoader } from "../contracts/knowledge/document-loader.ts";
+import type { EmbeddingModel } from "../contracts/knowledge/embedding-model.ts";
+import type { IngestDocuments, IngestDocumentsResult } from "../contracts/knowledge/ingest-documents.ts";
+import type { KnowledgeWriteRepository } from "../contracts/knowledge/knowledge-write-repository.ts";
 
 export class IngestDocumentsUseCase implements IngestDocuments {
   constructor(
     private readonly loader: DocumentLoader,
     private readonly chunker: DocumentChunker,
     private readonly embeddingModel: EmbeddingModel,
-    private readonly repository: KnowledgeRepository,
+    private readonly repository: KnowledgeWriteRepository,
   ) {}
 
   async execute(): Promise<IngestDocumentsResult> {
-    // 1. Read the .md files
+    // 1. Read the documents
     const documents: KnowledgeDocument[] = await this.loader.load();
 
     // 2. Cut every document into chunks

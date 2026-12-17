@@ -1,14 +1,9 @@
+import type { CreateChatMessageInput } from "../contracts/chat/chat-message.ts";
 import { InvalidChatMessageError } from "./chat.errors.ts";
 
 export const CHAT_ROLES = ["system", "user", "assistant"] as const;
 
 export type ChatRole = (typeof CHAT_ROLES)[number];
-
-export interface CreateChatMessageInput {
-  role: ChatRole;
-  content: string;
-  model?: string | undefined;
-}
 
 export class ChatMessage {
   readonly role: ChatRole;

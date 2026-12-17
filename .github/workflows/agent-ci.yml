@@ -10,6 +10,20 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      knowledge-db:
+        image: pgvector/pgvector:1.0.0-pg19
+        env:
+          POSTGRES_USER: rastrix
+          POSTGRES_PASSWORD: rastrix
+          POSTGRES_DB: knowledge
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U rastrix -d knowledge"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     defaults:
       run:
         working-directory: agent
@@ -23,3 +37,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:integration

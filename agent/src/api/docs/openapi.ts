@@ -17,8 +17,9 @@ export const openApiDocument = {
       post: {
         summary: "Send a chat message",
         description:
-          "Sends the conversation to the chat model and returns its answer. " +
-          "The last message must be from the user. When there is no system message, the default system prompt is added.",
+          "Searches the knowledge base with the last message, then sends the conversation and the chunks found " +
+          "to the chat model. The answer cites the files it used, or says that the knowledge base does not have it. " +
+          "The last message must be from the user.",
         tags: ["Chat"],
         requestBody: {
           required: true,
@@ -43,33 +44,11 @@ export const openApiDocument = {
             },
           },
           "502": {
-            description: "The chat model failed.",
+            description: "The chat model or the embedding model failed.",
             content: jsonContent("ErrorResponse"),
           },
-        },
-      },
-    },
-    "/embeddings": {
-      post: {
-        summary: "Create an embedding",
-        description:
-          "Turns a text into an embedding (a list of numbers) with the embedding model set in EMBEDDING_MODEL.",
-        tags: ["Knowledge"],
-        requestBody: {
-          required: true,
-          content: jsonContent("CreateEmbeddingRequest"),
-        },
-        responses: {
-          "200": {
-            description: "The embedding of the text.",
-            content: jsonContent("EmbeddingResponse"),
-          },
-          "400": {
-            description: "The request body is invalid.",
-            content: jsonContent("ValidationErrorResponse"),
-          },
-          "502": {
-            description: "The embedding model failed.",
+          "503": {
+            description: "The knowledge base database failed.",
             content: jsonContent("ErrorResponse"),
           },
         },
@@ -144,30 +123,6 @@ export const openApiDocument = {
           },
         },
         required: ["role", "content"],
-      },
-      CreateEmbeddingRequest: {
-        type: "object",
-        properties: {
-          text: {
-            type: "string",
-            minLength: 1,
-            maxLength: 10_000,
-            example: "The checkout pod restarted because it ran out of memory.",
-          },
-        },
-        required: ["text"],
-      },
-      EmbeddingResponse: {
-        type: "object",
-        properties: {
-          dimensions: { type: "integer", example: 1536 },
-          embedding: {
-            type: "array",
-            items: { type: "number" },
-            example: [0.0123, -0.0456, 0.0789],
-          },
-        },
-        required: ["dimensions", "embedding"],
       },
     },
   },

@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { DocumentLoader } from "../../domain/knowledge/document-loader.ts";
+import type { DocumentLoader } from "../../application/contracts/knowledge/document-loader.ts";
 import { KnowledgeDocument } from "../../domain/knowledge/knowledge-document.entity.ts";
 
 const DEFAULT_TYPE = "general";
@@ -28,10 +28,12 @@ export class MarkdownDocumentLoader implements DocumentLoader {
   }
 
   #toDocument(id: string, content: string): KnowledgeDocument {
-    const folders = id.split("/");
-    const type = folders.length > 1 ? (folders[0] ?? DEFAULT_TYPE) : DEFAULT_TYPE;
+    return KnowledgeDocument.create({ id, type: this.#type(id), title: this.#title(id, content), content });
+  }
 
-    return KnowledgeDocument.create({ id, type, title: this.#title(id, content), content });
+  #type(id: string): string {
+    const slash = id.indexOf("/");
+    return slash === -1 ? DEFAULT_TYPE : id.slice(0, slash);
   }
 
   #title(id: string, content: string): string {

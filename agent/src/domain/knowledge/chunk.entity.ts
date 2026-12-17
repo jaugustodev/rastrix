@@ -1,10 +1,5 @@
+import type { CreateChunkInput } from "../contracts/knowledge/chunk.ts";
 import { InvalidChunkError } from "./knowledge.errors.ts";
-
-export interface CreateChunkInput {
-  documentId: string;
-  content: string;
-  position: number;
-}
 
 export class Chunk {
   readonly documentId: string;
@@ -31,5 +26,9 @@ export class Chunk {
     }
 
     return new Chunk(input);
+  }
+
+  get id(): string {
+    return `${this.documentId}#${this.position}`;
   }
 }

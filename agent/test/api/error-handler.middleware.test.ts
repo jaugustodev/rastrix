@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { NextFunction, Request, Response } from "express";
 import { createErrorHandler } from "../../src/api/middlewares/error-handler.middleware.ts";
 import { ChatModelError, InvalidChatMessageError } from "../../src/domain/chat/chat.errors.ts";
-import { EmbeddingModelError } from "../../src/domain/knowledge/knowledge.errors.ts";
+import { EmbeddingModelError, KnowledgeRepositoryError } from "../../src/domain/knowledge/knowledge.errors.ts";
 
 function handle(err: Error) {
   const logger = { info: vi.fn(), error: vi.fn() };
@@ -38,6 +38,16 @@ describe("errorHandler", () => {
     expect(res.status).toHaveBeenCalledWith(502);
     expect(res.json).toHaveBeenCalledWith({ error: "Insufficient credits" });
     expect(logger.error).toHaveBeenCalled();
+  });
+
+  it("returns 503 with the message and logs it for KnowledgeRepositoryError", () => {
+    const err = new KnowledgeRepositoryError("The knowledge base search by words failed");
+
+    const { res, logger } = handle(err);
+
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith({ error: "The knowledge base search by words failed" });
+    expect(logger.error).toHaveBeenCalledWith({ err }, "Knowledge base failed");
   });
 
   it("returns 500 without leaking details and logs any other error", () => {
