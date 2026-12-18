@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Notification } from "../../../src/domain/notification/notification.entity.ts";
-import type { NotificationRepository } from "../../../src/domain/notification/notification.repository.ts";
+import type { NotificationRepository } from "../../../src/application/contracts/notification/notification-repository.ts";
 import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts"
 
 function makeEmail(recipient = "ana@example.com"): Notification {

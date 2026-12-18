@@ -1,9 +1,7 @@
 import type { Notification } from "../../domain/notification/notification.entity.ts";
-import type {
-  NotificationFilters,
-  NotificationRepository,
-} from "../../domain/notification/notification.repository.ts";
-import type { ListNotifications } from "./notification.use-cases.ts";
+import type { ListNotifications } from "../contracts/notification/list-notifications.ts";
+import type { NotificationFilters } from "../contracts/notification/notification-filters.ts";
+import type { NotificationRepository } from "../contracts/notification/notification-repository.ts";
 
 export class ListNotificationsUseCase implements ListNotifications {
   constructor(private readonly repository: NotificationRepository) {}

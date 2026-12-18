@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Meter, ObservableCallback } from "@opentelemetry/api";
-import type { NotificationRepository } from "../../../src/domain/notification/notification.repository.ts";
+import type { NotificationRepository } from "../../../src/application/contracts/notification/notification-repository.ts";
 import { OtelMetrics } from "../../../src/infra/observability/otel-metrics.ts";
 
 describe("OtelMetrics", () => {

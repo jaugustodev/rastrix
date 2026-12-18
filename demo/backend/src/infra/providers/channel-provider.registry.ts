@@ -1,7 +1,7 @@
 import type { Channel } from "../../domain/notification/notification.entity.ts";
 import { ProviderNotFoundError } from "../../domain/notification/notification.errors.ts";
-import type { NotificationProviderRegistry } from "../../domain/notification/notification-provider.registry.ts";
-import type { NotificationProvider } from "../../domain/notification/notification.provider.ts";
+import type { NotificationProviderRegistry } from "../../application/contracts/notification/notification-provider-registry.ts";
+import type { NotificationProvider } from "../../application/contracts/notification/notification-provider.ts";
 
 export class ChannelProviderRegistry implements NotificationProviderRegistry {
   readonly #providers = new Map<Channel, NotificationProvider>();

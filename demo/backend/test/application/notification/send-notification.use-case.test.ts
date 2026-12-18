@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import type { Counter, Histogram } from "@opentelemetry/api";
-import type { Logger } from "../../../src/shared/observability/logger.ts";
-import type { Metrics } from "../../../src/shared/observability/metrics.ts";
+import type { Logger } from "../../../src/shared/logger.ts";
+import type { Metrics } from "../../../src/shared/metrics.ts";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
 import {
   InvalidNotificationError,
   ProviderNotFoundError,
 } from "../../../src/domain/notification/notification.errors.ts";
-import type { NotificationProvider } from "../../../src/domain/notification/notification.provider.ts";
-import type { NotificationProviderRegistry } from "../../../src/domain/notification/notification-provider.registry.ts";
+import type { NotificationProvider } from "../../../src/application/contracts/notification/notification-provider.ts";
+import type { NotificationProviderRegistry } from "../../../src/application/contracts/notification/notification-provider-registry.ts";
 import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
 
 describe("SendNotificationUseCase", () => {

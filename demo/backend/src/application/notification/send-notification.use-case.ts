@@ -1,10 +1,11 @@
-import { Notification, type CreateNotificationInput } from "../../domain/notification/notification.entity.ts";
-import type { NotificationProvider } from "../../domain/notification/notification.provider.ts";
-import type { NotificationProviderRegistry } from "../../domain/notification/notification-provider.registry.ts";
-import type { NotificationRepository } from "../../domain/notification/notification.repository.ts";
-import type { Logger } from "../../shared/observability/logger.ts";
-import type { Metrics } from "../../shared/observability/metrics.ts";
-import type { SendNotification } from "./notification.use-cases.ts";
+import { Notification } from "../../domain/notification/notification.entity.ts";
+import type { CreateNotificationInput } from "../../domain/contracts/notification/notification.ts";
+import type { Logger } from "../../shared/logger.ts";
+import type { Metrics } from "../../shared/metrics.ts";
+import type { NotificationProvider } from "../contracts/notification/notification-provider.ts";
+import type { NotificationProviderRegistry } from "../contracts/notification/notification-provider-registry.ts";
+import type { NotificationRepository } from "../contracts/notification/notification-repository.ts";
+import type { SendNotification } from "../contracts/notification/send-notification.ts";
 
 export class SendNotificationUseCase implements SendNotification {
   constructor(

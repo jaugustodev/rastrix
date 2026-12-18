@@ -1,13 +1,11 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import type {
-  GetNotification,
-  ListNotifications,
-  SendNotification,
-} from "../../application/notification/notification.use-cases.ts";
 import type { Notification } from "../../domain/notification/notification.entity.ts";
-import { toNotificationResponse } from "../../shared/mappers/notification.mapper.ts";
+import { toNotificationResponse } from "../mappers/notification.mapper.ts";
 import { listNotificationsQuerySchema, sendNotificationSchema } from "../schemas/notification.schema.ts";
+import type { SendNotification } from "../../application/contracts/notification/send-notification.ts";
+import type { GetNotification } from "../../application/contracts/notification/get-notification.ts";
+import type { ListNotifications } from "../../application/contracts/notification/list-notifications.ts";
 
 export class NotificationController {
   constructor(

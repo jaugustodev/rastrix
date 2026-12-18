@@ -1,5 +1,5 @@
 import type { ErrorRequestHandler } from "express";
-import type { Logger } from "../../shared/observability/logger.ts";
+import type { Logger } from "../../shared/logger.ts";
 import {
     InvalidNotificationError,
     NotificationNotFoundError,

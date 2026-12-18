@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Notification } from "../../../src/domain/notification/notification.entity.ts";
-import type { CreateNotificationInput } from "../../../src/domain/notification/notification.entity.ts";
+import type { CreateNotificationInput } from "../../../src/domain/contracts/notification/notification.ts";
 import {
   InvalidNotificationError,
   InvalidNotificationStateError,

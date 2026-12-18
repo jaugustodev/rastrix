@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toNotificationResponse } from "../../../src/shared/mappers/notification.mapper.ts";
-import { Notification } from "../../../src/domain/notification/notification.entity.ts";
+import { toNotificationResponse } from "../../src/api/mappers/notification.mapper.ts";
+import { Notification } from "../../src/domain/notification/notification.entity.ts";
 
 function makeEmailNotification(): Notification {
   return Notification.create({

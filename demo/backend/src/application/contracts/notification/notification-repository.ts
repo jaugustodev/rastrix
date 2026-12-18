@@ -1,9 +1,5 @@
-import type { Channel, Notification, NotificationStatus } from "./notification.entity.ts";
-
-export interface NotificationFilters {
-    channel?: Channel | undefined;
-    status?: NotificationStatus | undefined;
-}
+import type { Notification } from "../../../domain/notification/notification.entity.ts";
+import type { NotificationFilters } from "./notification-filters.ts";
 
 export interface NotificationRepository {
     save(notification: Notification) : Promise<void>;

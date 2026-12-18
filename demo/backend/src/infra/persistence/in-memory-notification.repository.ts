@@ -1,6 +1,7 @@
 
 import { Notification } from "../../domain/notification/notification.entity.ts";
-import { type NotificationFilters, type NotificationRepository } from "../../domain/notification/notification.repository.ts";
+import type { NotificationFilters } from "../../application/contracts/notification/notification-filters.ts";
+import type { NotificationRepository } from "../../application/contracts/notification/notification-repository.ts";
 
 export class InMemoryNotificationRepository implements NotificationRepository {
   readonly #items = new Map<string, Notification>();

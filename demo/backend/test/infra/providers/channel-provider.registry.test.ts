@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ProviderNotFoundError } from "../../../src/domain/notification/notification.errors.ts";
-import type { NotificationProvider } from "../../../src/domain/notification/notification.provider.ts";
-import type { NotificationProviderRegistry } from "../../../src/domain/notification/notification-provider.registry.ts";
+import type { NotificationProvider } from "../../../src/application/contracts/notification/notification-provider.ts";
+import type { NotificationProviderRegistry } from "../../../src/application/contracts/notification/notification-provider-registry.ts";
 import { ChannelProviderRegistry } from "../../../src/infra/providers/channel-provider.registry.ts";
 
 const emailProvider: NotificationProvider = { channel: "email", send: async () => {} };
