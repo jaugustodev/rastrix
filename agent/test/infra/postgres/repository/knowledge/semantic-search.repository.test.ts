@@ -21,7 +21,7 @@ describe("PostgresSemanticSearchRepository", () => {
 
     await repository.searchByMeaning([0.1, -0.2, 0.3], 20, 0.15);
 
-    expect(query).toHaveBeenCalledWith(expect.any(String), ["[0.1,-0.2,0.3]", 20, 0.15]);
+    expect(query).toHaveBeenCalledWith("SELECT * FROM search_chunks_by_meaning($1, $2, $3)", ["[0.1,-0.2,0.3]", 20, 0.15]);
   });
 
   it("returns the chunks with their similarity, in the order Postgres gave", async () => {
