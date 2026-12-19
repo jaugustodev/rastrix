@@ -1,0 +1,24 @@
+name: rastrix-demo
+
+include:
+  - ../docker-compose.yml
+
+services:
+  demo-api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://rastrix:rastrix@notifications-db:5432/notifications
+      OTEL_SERVICE_NAME: rastrix-demo-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      notifications-db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
