@@ -2,7 +2,6 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { Notification } from "@rastrix-demo/domain";
 import { EmailProvider } from "../../../src/infra/providers/email.provider.ts";
 import { SmsProvider } from "../../../src/infra/providers/sms.provider.ts";
-import { PushProvider } from "../../../src/infra/providers/push.provider.ts";
 import { simulateLatency } from "../../../src/infra/providers/fake-provider.utils.ts";
 
 function makeLogger() {
@@ -57,29 +56,6 @@ describe("SmsProvider", () => {
     expect(logger.info).toHaveBeenCalledWith(
       { notificationId: notification.id, to: "+5511999999999", length: 17 },
       "SMS would be sent",
-    );
-  });
-});
-
-describe("PushProvider", () => {
-  it("handles the push channel", () => {
-    expect(new PushProvider(makeLogger(), 0).channel).toBe("push");
-  });
-
-  it("logs the push notification it would send", async () => {
-    const logger = makeLogger();
-    const provider = new PushProvider(logger, 0);
-    const notification = Notification.create({
-      channel: "push",
-      recipient: "device-token-abc",
-      message: "You have a new message",
-    });
-
-    await provider.send(notification);
-
-    expect(logger.info).toHaveBeenCalledWith(
-      { notificationId: notification.id, deviceToken: "device-token-abc" },
-      "Push notification would be sent",
     );
   });
 });

@@ -10,7 +10,6 @@ import { SendNotificationUseCase } from "./application/notification/send-notific
 import { createPool, logger, OtelMetrics, PostgresNotificationRepository } from "@rastrix-demo/infra";
 import { ChannelProviderRegistry } from "./infra/providers/channel-provider.registry.ts";
 import { EmailProvider } from "./infra/providers/email.provider.ts";
-import { PushProvider } from "./infra/providers/push.provider.ts";
 import { SmsProvider } from "./infra/providers/sms.provider.ts";
 import { config as defaultConfig } from "./shared/config.ts";
 import type { Config } from "./shared/config.ts";
@@ -27,7 +26,6 @@ export function createContainer(config: Config = defaultConfig): Container {
   const providerRegistry = new ChannelProviderRegistry([
     new EmailProvider(logger),
     new SmsProvider(logger),
-    new PushProvider(logger),
   ]);
 
   const metrics = new OtelMetrics(otelMetrics.getMeter("rastrix-demo"), notificationRepository);

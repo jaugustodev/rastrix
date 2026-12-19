@@ -18,8 +18,8 @@ describe("ChannelProviderRegistry", () => {
   it("throws ProviderNotFoundError when no provider handles the channel", () => {
     const registry = new ChannelProviderRegistry([emailProvider]);
 
-    expect(() => registry.get("push")).toThrow(ProviderNotFoundError);
-    expect(() => registry.get("push")).toThrow('No provider registered for channel "push"');
+    expect(() => registry.get("sms")).toThrow(ProviderNotFoundError);
+    expect(() => registry.get("sms")).toThrow('No provider registered for channel "sms"');
   });
 
   it("rejects two providers for the same channel", () => {

@@ -15,11 +15,6 @@ export const sendNotificationSchema = z.discriminatedUnion("channel", [
     recipient: z.e164(),
     message,
   }),
-  z.object({
-    channel: z.literal("push"),
-    recipient: z.string().trim().min(1),
-    message,
-  }),
 ]);
 
 export const listNotificationsQuerySchema = z.object({
