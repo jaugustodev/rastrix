@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Notification, type NotificationRepository } from "@rastrix-demo/domain";
-import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts"
+import { InMemoryNotificationRepository } from "../../src/testing/in-memory-notification.repository.ts";
 
 function makeEmail(recipient = "ana@example.com"): Notification {
   return Notification.create({

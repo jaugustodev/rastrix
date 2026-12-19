@@ -3,7 +3,7 @@ import { InvalidNotificationError, Notification, NotificationRepositoryError } f
 import type { Logger } from "@rastrix-demo/shared";
 import type { NotificationQueue } from "../../../src/application/contracts/notification/notification-queue.ts";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
-import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
+import { InMemoryNotificationRepository } from "@rastrix-demo/infra/testing";
 
 describe("SendNotificationUseCase", () => {
   let repository: InMemoryNotificationRepository;

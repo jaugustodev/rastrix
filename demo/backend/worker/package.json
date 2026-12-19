@@ -1,0 +1,31 @@
+{
+  "name": "@rastrix-demo/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads the notification queues of the Rastrix demo and sends each notification through the provider of its channel.",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "vitest run --project unit",
+    "test:watch": "vitest --project unit"
+  },
+  "author": "João Augusto",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaugustodev/rastrix.git",
+    "directory": "demo/backend/worker"
+  },
+  "homepage": "https://github.com/jaugustodev/rastrix#readme",
+  "bugs": {
+    "url": "https://github.com/jaugustodev/rastrix/issues"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@rastrix-demo/domain": "*",
+    "@rastrix-demo/infra": "*",
+    "@rastrix-demo/shared": "*"
+  }
+}

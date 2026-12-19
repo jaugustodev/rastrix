@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { GetNotificationUseCase } from "../../../src/application/notification/get-notification.use-case.ts";
 import { Notification, NotificationNotFoundError } from "@rastrix-demo/domain";
-import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
+import { InMemoryNotificationRepository } from "@rastrix-demo/infra/testing";
 
 describe("GetNotificationUseCase", () => {
   let repository: InMemoryNotificationRepository;

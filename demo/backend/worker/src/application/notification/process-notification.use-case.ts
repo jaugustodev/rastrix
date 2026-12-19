@@ -1,0 +1,47 @@
+import { NotificationNotFoundError, type Notification, type NotificationRepository } from "@rastrix-demo/domain";
+import type { Logger, Metrics } from "@rastrix-demo/shared";
+import type { NotificationProvider } from "../contracts/notification/notification-provider.ts";
+import type { NotificationProviderRegistry } from "../contracts/notification/notification-provider-registry.ts";
+import type { ProcessNotification } from "../contracts/notification/process-notification.ts";
+
+export class ProcessNotificationUseCase implements ProcessNotification {
+  constructor(
+    private readonly repository: NotificationRepository,
+    private readonly providers: NotificationProviderRegistry,
+    private readonly metrics: Metrics,
+    private readonly logger: Logger,
+  ) {}
+
+  async execute(notificationId: string): Promise<void> {
+    const notification: Notification | undefined = await this.repository.findById(notificationId);
+
+    if (notification === undefined) {
+      throw new NotificationNotFoundError(notificationId);
+    }
+
+    if (notification.status !== "pending") {
+      this.logger.info({ notificationId, status: notification.status }, "Notification already processed");
+      return;
+    }
+
+    const provider: NotificationProvider = this.providers.get(notification.channel);
+    const startedAt = performance.now();
+
+    try {
+      await provider.send(notification);
+      notification.markAsSent();
+    } catch (error) {
+      notification.markAsFailed(error instanceof Error ? error.message : "Unknown provider error");
+      this.logger.error(
+        { err: error, notificationId: notification.id, channel: notification.channel },
+        "Notification send failed",
+      );
+    }
+
+    const labels = { channel: notification.channel, status: notification.status };
+    this.metrics.notificationProviderDuration.record(performance.now() - startedAt, labels);
+    this.metrics.notificationsProcessed.add(1, labels);
+
+    await this.repository.save(notification);
+  }
+}

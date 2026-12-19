@@ -11,8 +11,8 @@
     "./otel": "./dist/observability/otel.js",
     "./register-hooks": "./dist/observability/register-hooks.js",
     "./testing": {
-      "types": "./dist/testing/test-database.d.ts",
-      "default": "./dist/testing/test-database.js"
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     }
   },
   "scripts": {
