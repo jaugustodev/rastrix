@@ -11,7 +11,8 @@
     "start": "node --env-file-if-exists=.env --import @rastrix-demo/infra/register-hooks --import @rastrix-demo/infra/otel dist/main.js",
     "typecheck": "tsc -b",
     "test": "vitest run --project unit",
-    "test:watch": "vitest --project unit"
+    "test:watch": "vitest --project unit",
+    "test:aws": "vitest run --project aws"
   },
   "author": "João Augusto",
   "license": "MIT",
