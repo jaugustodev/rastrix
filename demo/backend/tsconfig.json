@@ -1,4 +1,7 @@
 {
   "files": [],
-  "references": [{ "path": "./api" }]
+  "references": [
+    { "path": "./packages/shared" },
+    { "path": "./api" }
+  ]
 }

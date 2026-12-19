@@ -1,5 +1,5 @@
 import type { ErrorRequestHandler } from "express";
-import type { Logger } from "../../shared/logger.ts";
+import type { Logger } from "@rastrix-demo/shared";
 import {
     InvalidNotificationError,
     NotificationNotFoundError,

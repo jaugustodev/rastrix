@@ -1,7 +1,6 @@
 import { Notification } from "../../domain/notification/notification.entity.ts";
 import type { CreateNotificationInput } from "../../domain/contracts/notification/notification.ts";
-import type { Logger } from "../../shared/logger.ts";
-import type { Metrics } from "../../shared/metrics.ts";
+import type { Logger, Metrics } from "@rastrix-demo/shared";
 import type { NotificationProvider } from "../contracts/notification/notification-provider.ts";
 import type { NotificationProviderRegistry } from "../contracts/notification/notification-provider-registry.ts";
 import type { NotificationRepository } from "../contracts/notification/notification-repository.ts";

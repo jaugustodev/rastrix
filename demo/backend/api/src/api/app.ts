@@ -1,7 +1,7 @@
 import express from "express";
 import type { Express, Router } from "express";
 import { notFound } from "./middlewares/not-found.middleware.ts";
-import type { Logger } from "../shared/logger.ts";
+import type { Logger } from "@rastrix-demo/shared";
 import { createErrorHandler } from "./middlewares/error-handler.middleware.ts";
 
 export function createApp(router: Router, logger: Logger): Express {

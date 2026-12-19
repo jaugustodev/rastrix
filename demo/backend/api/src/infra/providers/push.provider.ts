@@ -1,6 +1,6 @@
 import type { Channel, Notification } from "../../domain/notification/notification.entity.ts";
 import type { NotificationProvider } from "../../application/contracts/notification/notification-provider.ts";
-import type { Logger } from "../../shared/logger.ts";
+import type { Logger } from "@rastrix-demo/shared";
 import { simulateLatency } from "./fake-provider.utils.ts";
 
 export class PushProvider implements NotificationProvider {

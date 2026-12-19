@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import type { DatabaseConfig } from "../../shared/config.ts";
-import type { Logger } from "../../shared/logger.ts";
+import type { Logger } from "@rastrix-demo/shared";
 
 export function createPool(config: DatabaseConfig, logger: Logger): Pool {
   const pool = new Pool({ connectionString: config.url });

@@ -1,5 +1,5 @@
 import type { Counter, Histogram, Meter } from "@opentelemetry/api";
-import type { Metrics } from "../../shared/metrics.ts";
+import type { Metrics } from "@rastrix-demo/shared";
 import type { NotificationRepository } from "../../application/contracts/notification/notification-repository.ts";
 
 export class OtelMetrics implements Metrics {
