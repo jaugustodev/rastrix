@@ -10,6 +10,20 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      notifications-db:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: rastrix
+          POSTGRES_PASSWORD: rastrix
+          POSTGRES_DB: notifications
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rastrix -d notifications"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     defaults:
       run:
         working-directory: demo/backend
@@ -23,3 +37,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:integration

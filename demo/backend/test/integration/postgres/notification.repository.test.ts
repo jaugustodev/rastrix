@@ -1,0 +1,149 @@
+import { Pool } from "pg";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { Notification } from "../../../src/domain/notification/notification.entity.ts";
+import { PostgresNotificationRepository } from "../../../src/infra/postgres/repository/notification/notification.repository.ts";
+import { createTestDatabase } from "./test-database.ts";
+
+function makeEmail(createdAt: string): Notification {
+  vi.setSystemTime(new Date(createdAt));
+  return Notification.create({ channel: "email", recipient: "ana@example.com", subject: "Welcome", message: "Hello!" });
+}
+
+function makeSms(createdAt: string): Notification {
+  vi.setSystemTime(new Date(createdAt));
+  return Notification.create({ channel: "sms", recipient: "+5511999999999", message: "Your code is 1234" });
+}
+
+function fields(notification: Notification | undefined) {
+  return notification === undefined
+    ? undefined
+    : {
+        id: notification.id,
+        channel: notification.channel,
+        recipient: notification.recipient,
+        subject: notification.subject,
+        message: notification.message,
+        status: notification.status,
+        failureReason: notification.failureReason,
+        createdAt: notification.createdAt,
+        sentAt: notification.sentAt,
+      };
+}
+
+describe("PostgresNotificationRepository (real Postgres)", () => {
+  let pool: Pool;
+  let repository: PostgresNotificationRepository;
+
+  beforeAll(async () => {
+    pool = new Pool({ connectionString: await createTestDatabase("repository") });
+    repository = new PostgresNotificationRepository(pool);
+  });
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await pool.query("TRUNCATE notifications");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  describe("save and findById", () => {
+    it("finds a saved notification by id, with every field as it was", async () => {
+      const email = makeEmail("2026-01-01T10:00:00.000Z");
+
+      await repository.save(email);
+
+      expect(fields(await repository.findById(email.id))).toEqual(fields(email));
+    });
+
+    it("returns undefined when the id does not exist", async () => {
+      expect(await repository.findById("unknown-id")).toBeUndefined();
+    });
+
+    it("updates an existing notification instead of duplicating it", async () => {
+      const sms = makeSms("2026-01-01T10:00:00.000Z");
+      await repository.save(sms);
+
+      vi.setSystemTime(new Date("2026-01-01T10:00:02.000Z"));
+      sms.markAsSent();
+      await repository.save(sms);
+
+      expect(await repository.count()).toBe(1);
+      expect(fields(await repository.findById(sms.id))).toMatchObject({
+        status: "sent",
+        sentAt: new Date("2026-01-01T10:00:02.000Z"),
+      });
+    });
+
+    it("keeps the failure reason of a failed notification", async () => {
+      const sms = makeSms("2026-01-01T10:00:00.000Z");
+      sms.markAsFailed("SMS provider timed out");
+
+      await repository.save(sms);
+
+      expect(fields(await repository.findById(sms.id))).toMatchObject({
+        status: "failed",
+        failureReason: "SMS provider timed out",
+        sentAt: undefined,
+      });
+    });
+  });
+
+  describe("findAll", () => {
+    let email: Notification;
+    let sentSms: Notification;
+    let failedSms: Notification;
+
+    beforeEach(async () => {
+      email = makeEmail("2026-01-01T10:00:00.000Z");
+      sentSms = makeSms("2026-01-01T10:01:00.000Z");
+      sentSms.markAsSent();
+      failedSms = makeSms("2026-01-01T10:02:00.000Z");
+      failedSms.markAsFailed("Provider unavailable");
+
+      await repository.save(failedSms);
+      await repository.save(email);
+      await repository.save(sentSms);
+    });
+
+    it("returns every notification, oldest first, when there are no filters", async () => {
+      expect((await repository.findAll({})).map(fields)).toEqual([email, sentSms, failedSms].map(fields));
+    });
+
+    it("filters by channel", async () => {
+      expect((await repository.findAll({ channel: "sms" })).map(({ id }) => id)).toEqual([sentSms.id, failedSms.id]);
+    });
+
+    it("filters by status", async () => {
+      expect((await repository.findAll({ status: "pending" })).map(({ id }) => id)).toEqual([email.id]);
+    });
+
+    it("combines channel and status filters", async () => {
+      expect((await repository.findAll({ channel: "sms", status: "failed" })).map(({ id }) => id)).toEqual([
+        failedSms.id,
+      ]);
+    });
+
+    it("returns an empty list when nothing matches", async () => {
+      expect(await repository.findAll({ channel: "push" })).toEqual([]);
+    });
+  });
+
+  describe("count", () => {
+    it("returns 0 when nothing was saved", async () => {
+      expect(await repository.count()).toBe(0);
+    });
+
+    it("returns how many notifications are stored", async () => {
+      await repository.save(makeEmail("2026-01-01T10:00:00.000Z"));
+      await repository.save(makeSms("2026-01-01T10:01:00.000Z"));
+
+      expect(await repository.count()).toBe(2);
+    });
+  });
+});
