@@ -1,4 +1,6 @@
 import { metrics as otelMetrics } from "@opentelemetry/api";
+import type { Express } from "express";
+import type { Pool } from "pg";
 import { createApp } from "./api/app.ts";
 import { NotificationController } from "./api/controllers/notification.controller.ts";
 import { createRouter } from "./api/routes.ts";
@@ -7,15 +9,24 @@ import { ListNotificationsUseCase } from "./application/notification/list-notifi
 import { SendNotificationUseCase } from "./application/notification/send-notification.use-case.ts";
 import { logger } from "./infra/observability/logger.ts";
 import { OtelMetrics } from "./infra/observability/otel-metrics.ts";
-import { InMemoryNotificationRepository } from "./infra/persistence/in-memory-notification.repository.ts";
+import { createPool } from "./infra/postgres/pool.ts";
+import { PostgresNotificationRepository } from "./infra/postgres/repository/notification/notification.repository.ts";
 import { ChannelProviderRegistry } from "./infra/providers/channel-provider.registry.ts";
 import { EmailProvider } from "./infra/providers/email.provider.ts";
 import { PushProvider } from "./infra/providers/push.provider.ts";
 import { SmsProvider } from "./infra/providers/sms.provider.ts";
+import { config as defaultConfig } from "./shared/config.ts";
+import type { Config } from "./shared/config.ts";
 
-export function createContainer() {
+export interface Container {
+  app: Express;
+  pool: Pool;
+}
+
+export function createContainer(config: Config = defaultConfig): Container {
   // Infra: the concrete implementations
-  const notificationRepository = new InMemoryNotificationRepository();
+  const pool = createPool(config.database, logger);
+  const notificationRepository = new PostgresNotificationRepository(pool);
   const providerRegistry = new ChannelProviderRegistry([
     new EmailProvider(logger),
     new SmsProvider(logger),
@@ -43,5 +54,5 @@ export function createContainer() {
 
   const app = createApp(createRouter(notificationController), logger);
 
-  return { app };
+  return { app, pool };
 }

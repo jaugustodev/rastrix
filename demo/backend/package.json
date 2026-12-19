@@ -6,10 +6,10 @@
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
-    "dev": "tsx watch --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
-    "dev:debug": "tsx watch --inspect --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
+    "dev": "tsx watch --env-file-if-exists=.env --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
+    "dev:debug": "tsx watch --inspect --env-file-if-exists=.env --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
     "build": "tsc",
-    "start": "node --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/main.js",
+    "start": "node --env-file-if-exists=.env --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",

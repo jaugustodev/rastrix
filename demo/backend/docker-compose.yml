@@ -1,12 +1,39 @@
+name: rastrix-demo
+
 services:
+  notifications-db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: rastrix
+      POSTGRES_PASSWORD: rastrix
+      POSTGRES_DB: notifications
+    ports:
+      - "5432:5432"
+    volumes:
+      - notifications-db-data:/var/lib/postgresql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rastrix -d notifications"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   demo-api:
     build: .
     ports:
       - "3000:3000"
     environment:
       PORT: 3000
+      DATABASE_URL: postgresql://rastrix:rastrix@notifications-db:5432/notifications
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      notifications-db:
+        condition: service_healthy
     restart: unless-stopped
     init: true
+
+volumes:
+  notifications-db-data:

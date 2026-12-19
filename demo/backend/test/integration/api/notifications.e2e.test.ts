@@ -1,13 +1,26 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
-import { createContainer } from "../../src/container.ts";
+import type { Pool } from "pg";
+import { createContainer } from "../../../src/container.ts";
+import { config } from "../../../src/shared/config.ts";
+import { createTestDatabase } from "../postgres/test-database.ts";
 
-describe("Notifications API (wired by the container)", () => {
+describe("Notifications API (wired by the container, real Postgres)", () => {
   let app: Express;
+  let pool: Pool;
 
-  beforeEach(() => {
-    ({ app } = createContainer());
+  beforeAll(async () => {
+    const url = await createTestDatabase("api");
+    ({ app, pool } = createContainer({ ...config, database: { url } }));
+  });
+
+  beforeEach(async () => {
+    await pool.query("TRUNCATE notifications");
+  });
+
+  afterAll(async () => {
+    await pool.end();
   });
 
   it("sends an email, then finds it by id and in the list", async () => {
@@ -51,16 +64,5 @@ describe("Notifications API (wired by the container)", () => {
     const res = await request(app).get("/notifications/unknown-id");
 
     expect(res.status).toBe(404);
-  });
-
-  it("gives each container its own storage", async () => {
-    await request(app)
-      .post("/notifications")
-      .send({ channel: "push", recipient: "device-token-abc", message: "Hi" });
-
-    const { app: otherApp } = createContainer();
-    const res = await request(otherApp).get("/notifications");
-
-    expect(res.body).toEqual([]);
   });
 });
