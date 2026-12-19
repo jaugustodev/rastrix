@@ -241,6 +241,105 @@
       ]
     },
     {
+      "id": 104,
+      "type": "row",
+      "title": "Database",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "panels": []
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Database queries per second by operation",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 35
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (db_operation_name) (rate(db_client_operation_duration_seconds_count{job=\"rastrix-demo\"}[5m]))",
+          "legendFormat": "{{db_operation_name}}"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Database p95 query latency by operation",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 35
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, db_operation_name) (rate(db_client_operation_duration_seconds_bucket{job=\"rastrix-demo\"}[5m])))",
+          "legendFormat": "{{db_operation_name}}"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Database pool connections by state",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (db_client_connection_state) (db_client_connection_count{job=\"rastrix-demo\"})",
+          "legendFormat": "{{db_client_connection_state}}"
+        }
+      ]
+    },
+    {
       "id": 102,
       "type": "row",
       "title": "Node runtime",
@@ -249,7 +348,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 51
       },
       "panels": []
     },
@@ -261,7 +360,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 35
+        "y": 52
       },
       "datasource": {
         "type": "prometheus",
@@ -290,7 +389,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 35
+        "y": 52
       },
       "datasource": {
         "type": "prometheus",
@@ -319,7 +418,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 43
+        "y": 60
       },
       "datasource": {
         "type": "prometheus",
@@ -348,7 +447,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 43
+        "y": 60
       },
       "datasource": {
         "type": "prometheus",
@@ -378,7 +477,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 51
+        "y": 68
       },
       "datasource": {
         "type": "prometheus",
@@ -408,7 +507,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 59
+        "y": 76
       },
       "panels": []
     },
@@ -420,7 +519,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 60
+        "y": 77
       },
       "datasource": {
         "type": "loki",
@@ -446,7 +545,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 70
+        "y": 87
       },
       "datasource": {
         "type": "tempo",

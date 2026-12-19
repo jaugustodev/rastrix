@@ -1,11 +1,8 @@
 import { OpenRouter } from "@openrouter/sdk";
-import type { Express } from "express";
-import type { Pool } from "pg";
 import { createApp } from "./api/app.ts";
 import { ChatController } from "./api/controllers/chat.controller.ts";
 import { createRouter } from "./api/routes.ts";
 import { SendChatMessageUseCase } from "./application/chat/send-chat-message.use-case.ts";
-import type { IngestDocuments } from "./application/contracts/knowledge/ingest-documents.ts";
 import { IngestDocumentsUseCase } from "./application/knowledge/ingest-documents.use-case.ts";
 import { SearchKnowledgeUseCase } from "./application/knowledge/search-knowledge.use-case.ts";
 import { MarkdownDocumentLoader } from "./infra/markdown/markdown-document.loader.ts";
@@ -20,13 +17,7 @@ import { PostgresSemanticSearchRepository } from "./infra/postgres/repository/kn
 import { config as defaultConfig } from "./shared/config.ts";
 import type { Config } from "./shared/config.ts";
 
-export interface Container {
-  app: Express;
-  pool: Pool;
-  ingestDocuments: IngestDocuments;
-}
-
-export function createContainer(config: Config = defaultConfig): Container {
+export function createContainer(config: Config = defaultConfig) {
   // Infra: the OpenRouter SDK client and our adapters around it
   const openRouter = new OpenRouter({
     apiKey: config.openRouter.apiKey,

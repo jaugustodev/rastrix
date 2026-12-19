@@ -21,7 +21,7 @@ describe("PostgresKeywordSearchRepository", () => {
 
     await repository.searchByWords("connect ECONNREFUSED", 20);
 
-    expect(query).toHaveBeenCalledWith(expect.any(String), ["connect ECONNREFUSED", 20]);
+    expect(query).toHaveBeenCalledWith("SELECT * FROM search_chunks_by_words($1, $2)", ["connect ECONNREFUSED", 20]);
   });
 
   it("returns the chunks in the order Postgres gave", async () => {

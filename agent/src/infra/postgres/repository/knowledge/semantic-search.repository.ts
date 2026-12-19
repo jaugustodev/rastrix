@@ -5,19 +5,6 @@ import { KnowledgeRepositoryError } from "../../../../domain/knowledge/knowledge
 import type { SimilarChunkRow } from "../../../contracts/postgres/chunk-row.ts";
 import { toChunk } from "../../mappers/chunk-row.mapper.ts";
 
-const SEARCH_BY_MEANING = `
-  WITH nearest AS MATERIALIZED (
-    SELECT document_id, position, content, embedding <=> $1 AS distance
-    FROM chunks
-    ORDER BY distance
-    LIMIT $2
-  )
-  SELECT document_id, position, content, 1 - distance AS similarity
-  FROM nearest
-  WHERE 1 - distance >= $3
-  ORDER BY distance
-`;
-
 export class PostgresSemanticSearchRepository implements SemanticSearchRepository {
   constructor(private readonly pool: Pool) {}
 
@@ -29,7 +16,7 @@ export class PostgresSemanticSearchRepository implements SemanticSearchRepositor
 
   async #query(embedding: number[], limit: number, minSimilarity: number): Promise<SimilarChunkRow[]> {
     try {
-      const result = await this.pool.query<SimilarChunkRow>(SEARCH_BY_MEANING, [
+      const result = await this.pool.query<SimilarChunkRow>("SELECT * FROM search_chunks_by_meaning($1, $2, $3)", [
         JSON.stringify(embedding),
         limit,
         minSimilarity,

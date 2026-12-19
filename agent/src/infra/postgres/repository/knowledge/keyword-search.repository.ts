@@ -5,17 +5,6 @@ import { KnowledgeRepositoryError } from "../../../../domain/knowledge/knowledge
 import type { ChunkRow } from "../../../contracts/postgres/chunk-row.ts";
 import { toChunk } from "../../mappers/chunk-row.mapper.ts";
 
-const SEARCH_BY_WORDS = `
-  WITH question AS (
-    SELECT replace(plainto_tsquery('english', $1)::text, ' & ', ' | ')::tsquery AS words
-  )
-  SELECT document_id, position, content
-  FROM chunks, question
-  WHERE search_text @@ words
-  ORDER BY ts_rank(search_text, words) DESC, id
-  LIMIT $2
-`;
-
 export class PostgresKeywordSearchRepository implements KeywordSearchRepository {
   constructor(private readonly pool: Pool) {}
 
@@ -27,7 +16,7 @@ export class PostgresKeywordSearchRepository implements KeywordSearchRepository 
 
   async #query(text: string, limit: number): Promise<ChunkRow[]> {
     try {
-      const result = await this.pool.query<ChunkRow>(SEARCH_BY_WORDS, [text, limit]);
+      const result = await this.pool.query<ChunkRow>("SELECT * FROM search_chunks_by_words($1, $2)", [text, limit]);
       return result.rows;
     } catch (error) {
       throw new KnowledgeRepositoryError("The knowledge base search by words failed", { cause: error });
