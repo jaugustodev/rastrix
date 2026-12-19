@@ -22,7 +22,7 @@ export class NotificationController {
     }
 
     const notification: Notification = await this.sendNotification.execute(result.data);
-    res.status(notification.status === "sent" ? 201 : 502).json(toNotificationResponse(notification));
+    res.status(202).json(toNotificationResponse(notification));
   };
 
   getById = async (req: Request<{ id: string }>, res: Response): Promise<void> => {

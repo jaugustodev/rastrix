@@ -1,23 +1,13 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import type { Counter, Histogram } from "@opentelemetry/api";
-import type { Logger, Metrics } from "@rastrix-demo/shared";
+import { InvalidNotificationError, Notification, NotificationRepositoryError } from "@rastrix-demo/domain";
+import type { Logger } from "@rastrix-demo/shared";
+import type { NotificationQueue } from "../../../src/application/contracts/notification/notification-queue.ts";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
-import {
-  InvalidNotificationError,
-  ProviderNotFoundError,
-} from "@rastrix-demo/domain";
-import type { NotificationProvider } from "../../../src/application/contracts/notification/notification-provider.ts";
-import type { NotificationProviderRegistry } from "../../../src/application/contracts/notification/notification-provider-registry.ts";
 import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
 
 describe("SendNotificationUseCase", () => {
   let repository: InMemoryNotificationRepository;
-  let emailProvider: NotificationProvider & { send: ReturnType<typeof vi.fn> };
-  let registry: NotificationProviderRegistry & { get: ReturnType<typeof vi.fn> };
-  let metrics: Metrics & {
-    notificationsProcessed: { add: Mock<Counter["add"]> };
-    notificationProviderDuration: { record: Mock<Histogram["record"]> };
-  };
+  let queue: { enqueue: Mock<NotificationQueue["enqueue"]> };
   let logger: { info: Mock<Logger["info"]>; error: Mock<Logger["error"]> };
   let useCase: SendNotificationUseCase;
 
@@ -30,137 +20,65 @@ describe("SendNotificationUseCase", () => {
 
   beforeEach(() => {
     repository = new InMemoryNotificationRepository();
-    emailProvider = { channel: "email", send: vi.fn().mockResolvedValue(undefined) };
-    registry = { get: vi.fn().mockReturnValue(emailProvider) };
-    metrics = {
-      notificationsProcessed: { add: vi.fn<Counter["add"]>() },
-      notificationProviderDuration: { record: vi.fn<Histogram["record"]>() },
-    };
+    queue = { enqueue: vi.fn<NotificationQueue["enqueue"]>().mockResolvedValue(undefined) };
     logger = { info: vi.fn<Logger["info"]>(), error: vi.fn<Logger["error"]>() };
-    useCase = new SendNotificationUseCase(repository, registry, metrics, logger);
+    useCase = new SendNotificationUseCase(repository, queue, logger);
   });
 
-  it("asks the registry for the provider of the notification channel", async () => {
+  it("returns a pending notification with the given data", async () => {
+    const notification = await useCase.execute(emailInput);
+
+    expect(notification.channel).toBe("email");
+    expect(notification.recipient).toBe("ana@example.com");
+    expect(notification.status).toBe("pending");
+  });
+
+  it("saves the notification before putting it in the queue", async () => {
+    let savedWhenEnqueued: Notification | undefined;
+    queue.enqueue.mockImplementation(async (notification) => {
+      savedWhenEnqueued = await repository.findById(notification.id);
+    });
+
+    const notification = await useCase.execute(emailInput);
+
+    expect(queue.enqueue).toHaveBeenCalledWith(notification);
+    expect(savedWhenEnqueued).toBe(notification);
+  });
+
+  it("still returns the pending notification when the queue fails, and logs the error", async () => {
+    const error = new Error("Could not load credentials from any providers");
+    queue.enqueue.mockRejectedValue(error);
+
+    const notification = await useCase.execute(emailInput);
+
+    expect(notification.status).toBe("pending");
+    expect(await repository.findById(notification.id)).toBe(notification);
+    expect(logger.error).toHaveBeenCalledWith(
+      { err: error, notificationId: notification.id, channel: "email" },
+      "Notification enqueue failed",
+    );
+  });
+
+  it("does not log an error when the notification is enqueued", async () => {
     await useCase.execute(emailInput);
 
-    expect(registry.get).toHaveBeenCalledWith("email");
+    expect(logger.error).not.toHaveBeenCalled();
   });
 
-  it("sends through the provider and marks the notification as sent", async () => {
-    const notification = await useCase.execute(emailInput);
-
-    expect(emailProvider.send).toHaveBeenCalledWith(notification);
-    expect(notification.status).toBe("sent");
-    expect(notification.sentAt).toBeInstanceOf(Date);
-  });
-
-  it("saves the sent notification", async () => {
-    const notification = await useCase.execute(emailInput);
-
-    expect(await repository.findById(notification.id)).toBe(notification);
-  });
-
-  it("marks the notification as failed when the provider throws", async () => {
-    emailProvider.send.mockRejectedValue(new Error("Provider unavailable"));
-
-    const notification = await useCase.execute(emailInput);
-
-    expect(notification.status).toBe("failed");
-    expect(notification.failureReason).toBe("Provider unavailable");
-    expect(notification.sentAt).toBeUndefined();
-  });
-
-  it("saves the failed notification too", async () => {
-    emailProvider.send.mockRejectedValue(new Error("Provider unavailable"));
-
-    const notification = await useCase.execute(emailInput);
-
-    expect(await repository.findById(notification.id)).toBe(notification);
-  });
-
-  it("uses a generic reason when the provider throws something that is not an Error", async () => {
-    emailProvider.send.mockRejectedValue("boom");
-
-    const notification = await useCase.execute(emailInput);
-
-    expect(notification.failureReason).toBe("Unknown provider error");
-  });
-
-  it("rejects invalid input without calling the provider or saving", async () => {
+  it("rejects invalid input without saving or enqueuing", async () => {
     await expect(useCase.execute({ ...emailInput, subject: undefined })).rejects.toThrow(
       InvalidNotificationError,
     );
 
-    expect(emailProvider.send).not.toHaveBeenCalled();
     expect(await repository.findAll({})).toEqual([]);
+    expect(queue.enqueue).not.toHaveBeenCalled();
   });
 
-  it("lets ProviderNotFoundError propagate and saves nothing", async () => {
-    registry.get.mockImplementation(() => {
-      throw new ProviderNotFoundError("sms");
-    });
+  it("does not enqueue when saving fails", async () => {
+    vi.spyOn(repository, "save").mockRejectedValue(new NotificationRepositoryError("Saving failed"));
 
-    await expect(
-      useCase.execute({ channel: "sms", recipient: "+5511999999999", message: "Hi" }),
-    ).rejects.toThrow(ProviderNotFoundError);
+    await expect(useCase.execute(emailInput)).rejects.toThrow(NotificationRepositoryError);
 
-    expect(await repository.findAll({})).toEqual([]);
-  });
-
-  describe("logs", () => {
-    it("logs an error with the notification id and channel when the provider fails", async () => {
-      const error = new Error("Provider unavailable");
-      emailProvider.send.mockRejectedValue(error);
-
-      const notification = await useCase.execute(emailInput);
-
-      expect(logger.error).toHaveBeenCalledWith(
-        { err: error, notificationId: notification.id, channel: "email" },
-        "Notification send failed",
-      );
-    });
-
-    it("does not log an error when the notification is sent", async () => {
-      await useCase.execute(emailInput);
-
-      expect(logger.error).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("metrics", () => {
-    it("counts the notification with its channel and status", async () => {
-      await useCase.execute(emailInput);
-
-      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", status: "sent" });
-    });
-
-    it("counts failed notifications too", async () => {
-      emailProvider.send.mockRejectedValue(new Error("Provider unavailable"));
-
-      await useCase.execute(emailInput);
-
-      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", status: "failed" });
-    });
-
-    it("records how long the provider took, in milliseconds", async () => {
-      vi.spyOn(performance, "now").mockReturnValueOnce(1000).mockReturnValueOnce(1250);
-
-      await useCase.execute(emailInput);
-
-      expect(metrics.notificationProviderDuration.record).toHaveBeenCalledWith(250, {
-        channel: "email",
-        status: "sent",
-      });
-      vi.restoreAllMocks();
-    });
-
-    it("records nothing when the input is invalid", async () => {
-      await expect(useCase.execute({ ...emailInput, subject: undefined })).rejects.toThrow(
-        InvalidNotificationError,
-      );
-
-      expect(metrics.notificationsProcessed.add).not.toHaveBeenCalled();
-      expect(metrics.notificationProviderDuration.record).not.toHaveBeenCalled();
-    });
+    expect(queue.enqueue).not.toHaveBeenCalled();
   });
 });

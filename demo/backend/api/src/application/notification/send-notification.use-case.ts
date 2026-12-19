@@ -3,40 +3,30 @@ import {
   type CreateNotificationInput,
   type NotificationRepository,
 } from "@rastrix-demo/domain";
-import type { Logger, Metrics } from "@rastrix-demo/shared";
-import type { NotificationProvider } from "../contracts/notification/notification-provider.ts";
-import type { NotificationProviderRegistry } from "../contracts/notification/notification-provider-registry.ts";
+import type { Logger } from "@rastrix-demo/shared";
+import type { NotificationQueue } from "../contracts/notification/notification-queue.ts";
 import type { SendNotification } from "../contracts/notification/send-notification.ts";
 
 export class SendNotificationUseCase implements SendNotification {
   constructor(
     private readonly repository: NotificationRepository,
-    private readonly providers: NotificationProviderRegistry,
-    private readonly metrics: Metrics,
+    private readonly queue: NotificationQueue,
     private readonly logger: Logger,
   ) {}
 
   async execute(input: CreateNotificationInput): Promise<Notification> {
     const notification: Notification = Notification.create(input);
-    const provider: NotificationProvider = this.providers.get(notification.channel);
-    const startedAt = performance.now();
+    await this.repository.save(notification);
 
     try {
-      await provider.send(notification);
-      notification.markAsSent();
+      await this.queue.enqueue(notification);
     } catch (error) {
-      notification.markAsFailed(error instanceof Error ? error.message : "Unknown provider error");
       this.logger.error(
         { err: error, notificationId: notification.id, channel: notification.channel },
-        "Notification send failed",
+        "Notification enqueue failed",
       );
     }
 
-    const labels = { channel: notification.channel, status: notification.status };
-    this.metrics.notificationProviderDuration.record(performance.now() - startedAt, labels);
-    this.metrics.notificationsProcessed.add(1, labels);
-
-    await this.repository.save(notification);
     return notification;
   }
 }

@@ -1,16 +1,15 @@
-import { metrics as otelMetrics } from "@opentelemetry/api";
+import { SQSClient } from "@aws-sdk/client-sqs";
 import type { Express } from "express";
 import type { Pool } from "pg";
 import { createApp } from "./api/app.ts";
 import { NotificationController } from "./api/controllers/notification.controller.ts";
 import { createRouter } from "./api/routes.ts";
+import type { NotificationQueue } from "./application/contracts/notification/notification-queue.ts";
 import { GetNotificationUseCase } from "./application/notification/get-notification.use-case.ts";
 import { ListNotificationsUseCase } from "./application/notification/list-notifications.use-case.ts";
 import { SendNotificationUseCase } from "./application/notification/send-notification.use-case.ts";
-import { createPool, logger, OtelMetrics, PostgresNotificationRepository } from "@rastrix-demo/infra";
-import { ChannelProviderRegistry } from "./infra/providers/channel-provider.registry.ts";
-import { EmailProvider } from "./infra/providers/email.provider.ts";
-import { SmsProvider } from "./infra/providers/sms.provider.ts";
+import { createPool, logger, PostgresNotificationRepository } from "@rastrix-demo/infra";
+import { SqsNotificationQueue } from "./infra/sqs/sqs-notification.queue.ts";
 import { config as defaultConfig } from "./shared/config.ts";
 import type { Config } from "./shared/config.ts";
 
@@ -19,24 +18,16 @@ export interface Container {
   pool: Pool;
 }
 
-export function createContainer(config: Config = defaultConfig): Container {
+export function createContainer(
+  config: Config = defaultConfig,
+  notificationQueue: NotificationQueue = new SqsNotificationQueue(new SQSClient(), config.queues),
+): Container {
   // Infra: the concrete implementations
   const pool = createPool(config.database, logger);
   const notificationRepository = new PostgresNotificationRepository(pool);
-  const providerRegistry = new ChannelProviderRegistry([
-    new EmailProvider(logger),
-    new SmsProvider(logger),
-  ]);
-
-  const metrics = new OtelMetrics(otelMetrics.getMeter("rastrix-demo"), notificationRepository);
 
   // Application: use cases receive the infra through their interfaces
-  const sendNotification = new SendNotificationUseCase(
-    notificationRepository,
-    providerRegistry,
-    metrics,
-    logger,
-  );
+  const sendNotification = new SendNotificationUseCase(notificationRepository, notificationQueue, logger);
   const getNotification = new GetNotificationUseCase(notificationRepository);
   const listNotifications = new ListNotificationsUseCase(notificationRepository);
 

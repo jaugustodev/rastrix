@@ -13,9 +13,9 @@ describe("GET /openapi.json", () => {
     expect(Object.keys(res.body.paths["/notifications/{id}"])).toEqual(["get"]);
   });
 
-  it("documents the 201 and 502 responses of POST /notifications", async () => {
+  it("documents the 202 response of POST /notifications", async () => {
     const res = await request(app).get("/openapi.json");
 
-    expect(Object.keys(res.body.paths["/notifications"].post.responses)).toEqual(["201", "400", "502"]);
+    expect(Object.keys(res.body.paths["/notifications"].post.responses)).toEqual(["202", "400"]);
   });
 });
