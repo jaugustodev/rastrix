@@ -148,7 +148,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (channel, status) (rate(notifications_processed_total{job=\"rastrix-demo-api\"}[5m]))",
+          "expr": "sum by (channel, status) (rate(notifications_processed_total{job=\"rastrix-demo-worker\"}[5m]))",
           "legendFormat": "{{channel}} {{status}}"
         }
       ]
@@ -178,7 +178,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-api\", status=\"failed\"}[5m])) or sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-api\"}[5m])) * 0) / sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-api\"}[5m]))",
+          "expr": "(sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\", status=\"failed\"}[5m])) or sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\"}[5m])) * 0) / sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\"}[5m]))",
           "legendFormat": "{{channel}}"
         }
       ]
@@ -206,7 +206,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, channel) (rate(notification_provider_duration_milliseconds_bucket{job=\"rastrix-demo-api\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, channel) (rate(notification_provider_duration_milliseconds_bucket{job=\"rastrix-demo-worker\"}[5m])))",
           "legendFormat": "{{channel}}"
         }
       ]
@@ -235,7 +235,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(notifications_stored{job=\"rastrix-demo-api\"})",
+          "expr": "sum(notifications_stored{job=\"rastrix-demo-worker\"})",
           "legendFormat": "stored"
         }
       ]
@@ -533,7 +533,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{service_name=\"rastrix-demo-api\"}"
+          "expr": "{service_name=~\"rastrix-demo-api|rastrix-demo-worker\"}"
         }
       ]
     },

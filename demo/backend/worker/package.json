@@ -6,7 +6,9 @@
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
+    "dev": "tsc -b && tsx watch --env-file-if-exists=.env --import @rastrix-demo/infra/register-hooks --import @rastrix-demo/infra/otel src/main.ts",
     "build": "tsc -b",
+    "start": "node --env-file-if-exists=.env --import @rastrix-demo/infra/register-hooks --import @rastrix-demo/infra/otel dist/main.js",
     "typecheck": "tsc -b",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit"
@@ -23,9 +25,11 @@
     "url": "https://github.com/jaugustodev/rastrix/issues"
   },
   "dependencies": {
+    "@aws-sdk/client-sqs": "^3.1194.0",
     "@opentelemetry/api": "^1.10.0",
     "@rastrix-demo/domain": "*",
     "@rastrix-demo/infra": "*",
-    "@rastrix-demo/shared": "*"
+    "@rastrix-demo/shared": "*",
+    "pg": "^8.23.1"
   }
 }
