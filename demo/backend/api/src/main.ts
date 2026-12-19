@@ -1,5 +1,5 @@
 import { createContainer } from "./container.ts";
-import { logger } from "./infra/observability/logger.ts";
+import { logger } from "@rastrix-demo/infra";
 import { config } from "./shared/config.ts";
 
 if (config.database.url === "") {

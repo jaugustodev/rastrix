@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPool } from "../../../src/infra/postgres/pool.ts";
-import type { Logger } from "../../../src/shared/logger.ts";
+import { createPool } from "../../src/postgres/pool.ts";
+import type { Logger } from "@rastrix-demo/shared";
 
 describe("createPool", () => {
   const logger = { info: vi.fn(), error: vi.fn() };

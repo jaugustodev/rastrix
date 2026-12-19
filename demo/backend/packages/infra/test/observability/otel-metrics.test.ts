@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Meter, ObservableCallback } from "@opentelemetry/api";
 import type { NotificationRepository } from "@rastrix-demo/domain";
-import { OtelMetrics } from "../../../src/infra/observability/otel-metrics.ts";
+import { OtelMetrics } from "../../src/observability/otel-metrics.ts";
 
 describe("OtelMetrics", () => {
   const counter = { add: vi.fn() };

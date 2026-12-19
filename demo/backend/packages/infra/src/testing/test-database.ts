@@ -18,7 +18,7 @@ export async function createTestDatabase(name: string): Promise<string> {
   const pool = new Pool({ connectionString: url });
 
   try {
-    await pool.query(await readFile(new URL("../../../db/init.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../db/init.sql", import.meta.url), "utf8"));
   } finally {
     await pool.end();
   }

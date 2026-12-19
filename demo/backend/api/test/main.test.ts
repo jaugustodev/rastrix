@@ -7,7 +7,7 @@ const { createContainer, listen, info } = vi.hoisted(() => ({
 }));
 
 vi.mock("../src/container.ts", () => ({ createContainer }));
-vi.mock("../src/infra/observability/logger.ts", () => ({ logger: { info } }));
+vi.mock("@rastrix-demo/infra", () => ({ logger: { info } }));
 
 describe("main", () => {
   beforeEach(() => {

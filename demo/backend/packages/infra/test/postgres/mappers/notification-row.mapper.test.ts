@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { NotificationRow } from "../../../../src/infra/contracts/postgres/notification-row.ts";
-import { toNotification } from "../../../../src/infra/postgres/mappers/notification-row.mapper.ts";
+import type { NotificationRow } from "../../../src/contracts/postgres/notification-row.ts";
+import { toNotification } from "../../../src/postgres/mappers/notification-row.mapper.ts";
 
 const failedSmsRow: NotificationRow = {
   id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",

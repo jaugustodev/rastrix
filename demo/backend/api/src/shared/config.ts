@@ -1,6 +1,4 @@
-export interface DatabaseConfig {
-  url: string;
-}
+import type { DatabaseConfig } from "@rastrix-demo/infra";
 
 export interface Config {
   port: number;

@@ -1,8 +1,8 @@
 import { Pool } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Notification } from "@rastrix-demo/domain";
-import { PostgresNotificationRepository } from "../../../src/infra/postgres/repository/notification/notification.repository.ts";
-import { createTestDatabase } from "./test-database.ts";
+import { PostgresNotificationRepository } from "../../../src/postgres/repository/notification/notification.repository.ts";
+import { createTestDatabase } from "../../../src/testing/test-database.ts";
 
 function makeEmail(createdAt: string): Notification {
   vi.setSystemTime(new Date(createdAt));
