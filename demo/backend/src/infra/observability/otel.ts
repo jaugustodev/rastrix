@@ -31,6 +31,9 @@ const sdk = new NodeSDK({
         enabled: true,
         metricGroups: ["process.cpu", "process.memory"],
       },
+      "@opentelemetry/instrumentation-pg": {
+        requireParentSpan: true,
+      },
     }),
   ],
 });

@@ -19,6 +19,13 @@ export class ProviderNotFoundError extends Error {
     }
 }
 
+export class NotificationRepositoryError extends Error {
+    constructor(message: string, options?: ErrorOptions) {
+        super(message, options);
+        this.name = "NotificationRepositoryError";
+    }
+}
+
 export class NotificationNotFoundError extends Error {
     constructor(notificationId: string) {
         super(`Notification ${notificationId} not found`);
