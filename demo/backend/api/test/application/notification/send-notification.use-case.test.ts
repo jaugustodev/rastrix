@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import type { Counter, Histogram } from "@opentelemetry/api";
-import type { Logger } from "../../../src/shared/logger.ts";
-import type { Metrics } from "../../../src/shared/metrics.ts";
+import type { Logger, Metrics } from "@rastrix-demo/shared";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
 import {
   InvalidNotificationError,
