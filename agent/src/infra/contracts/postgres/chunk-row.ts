@@ -7,3 +7,7 @@ export interface ChunkRow {
 export interface SimilarChunkRow extends ChunkRow {
   similarity: number;
 }
+
+export interface ChunkWithEmbeddingRow extends ChunkRow {
+  embedding: number[];
+}
