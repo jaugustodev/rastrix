@@ -1,8 +1,10 @@
 import type { DatabaseConfig } from "@rastrix-demo/infra";
+import type { QueueUrls } from "../infra/contracts/sqs/queue-urls.ts";
 
 export interface Config {
   port: number;
   database: DatabaseConfig;
+  queues: QueueUrls;
 }
 
 const port = Number(process.env.PORT ?? 3000);
@@ -15,5 +17,9 @@ export const config: Config = {
   port,
   database: {
     url: process.env.DATABASE_URL ?? "",
+  },
+  queues: {
+    email: process.env.EMAIL_QUEUE_URL ?? "",
+    sms: process.env.SMS_QUEUE_URL ?? "",
   },
 };
