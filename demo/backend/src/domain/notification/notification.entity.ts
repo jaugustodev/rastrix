@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { CreateNotificationInput } from "../contracts/notification/notification.ts";
+import type { CreateNotificationInput, RestoreNotificationInput } from "../contracts/notification/notification.ts";
 import { InvalidNotificationError, InvalidNotificationStateError } from "./notification.errors.ts";
 
 export const CHANNELS = ["email", "sms", "push"] as const;
@@ -20,16 +20,16 @@ export class Notification {
   #sentAt: Date | undefined;
   #failureReason: string | undefined;
 
-  private constructor(input: CreateNotificationInput) {
-    this.id = randomUUID();
+  private constructor(input: RestoreNotificationInput) {
+    this.id = input.id;
     this.channel = input.channel;
     this.recipient = input.recipient;
     this.subject = input.subject;
     this.message = input.message;
-    this.createdAt = new Date();
-    this.#status = "pending";
-    this.#sentAt = undefined;
-    this.#failureReason = undefined;
+    this.createdAt = input.createdAt;
+    this.#status = input.status;
+    this.#sentAt = input.sentAt;
+    this.#failureReason = input.failureReason;
   }
 
   static create(input: CreateNotificationInput): Notification {
@@ -43,6 +43,20 @@ export class Notification {
       throw new InvalidNotificationError("Email notifications require a subject");
     }
 
+    return new Notification({
+      id: randomUUID(),
+      channel: input.channel,
+      recipient: input.recipient,
+      subject: input.subject,
+      message: input.message,
+      status: "pending",
+      failureReason: undefined,
+      createdAt: new Date(),
+      sentAt: undefined,
+    });
+  }
+
+  static restore(input: RestoreNotificationInput): Notification {
     return new Notification(input);
   }
 

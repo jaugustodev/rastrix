@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Notification } from "../../../src/domain/notification/notification.entity.ts";
-import type { CreateNotificationInput } from "../../../src/domain/contracts/notification/notification.ts";
+import type {
+  CreateNotificationInput,
+  RestoreNotificationInput,
+} from "../../../src/domain/contracts/notification/notification.ts";
 import {
   InvalidNotificationError,
   InvalidNotificationStateError,
@@ -73,6 +76,44 @@ describe("Notification", () => {
 
     it("rejects an empty message", () => {
       expect(() => Notification.create({ ...smsInput, message: "  " })).toThrow("Message is required");
+    });
+  });
+
+  describe("restore", () => {
+    const sentInput: RestoreNotificationInput = {
+      id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      channel: "sms",
+      recipient: "+5511999999999",
+      subject: undefined,
+      message: "Your code is 1234",
+      status: "sent",
+      failureReason: undefined,
+      createdAt: new Date("2025-12-31T09:00:00.000Z"),
+      sentAt: new Date("2025-12-31T09:00:02.000Z"),
+    };
+
+    it("rebuilds a notification exactly as it was saved, without a new id or date", () => {
+      const notification = Notification.restore(sentInput);
+
+      expect(notification.id).toBe("7c9e6679-7425-40de-944b-e07fc1f90ae7");
+      expect(notification.status).toBe("sent");
+      expect(notification.createdAt).toEqual(new Date("2025-12-31T09:00:00.000Z"));
+      expect(notification.sentAt).toEqual(new Date("2025-12-31T09:00:02.000Z"));
+      expect(notification.failureReason).toBeUndefined();
+    });
+
+    it("keeps the state rules: a restored sent notification cannot be sent again", () => {
+      const notification = Notification.restore(sentInput);
+
+      expect(() => notification.markAsSent()).toThrow(InvalidNotificationStateError);
+    });
+
+    it("lets a restored pending notification be sent", () => {
+      const notification = Notification.restore({ ...sentInput, status: "pending", sentAt: undefined });
+
+      notification.markAsSent();
+
+      expect(notification.status).toBe("sent");
     });
   });
 
