@@ -1,9 +1,11 @@
-import { Notification } from "../../domain/notification/notification.entity.ts";
-import type { CreateNotificationInput } from "../../domain/contracts/notification/notification.ts";
+import {
+  Notification,
+  type CreateNotificationInput,
+  type NotificationRepository,
+} from "@rastrix-demo/domain";
 import type { Logger, Metrics } from "@rastrix-demo/shared";
 import type { NotificationProvider } from "../contracts/notification/notification-provider.ts";
 import type { NotificationProviderRegistry } from "../contracts/notification/notification-provider-registry.ts";
-import type { NotificationRepository } from "../contracts/notification/notification-repository.ts";
 import type { SendNotification } from "../contracts/notification/send-notification.ts";
 
 export class SendNotificationUseCase implements SendNotification {

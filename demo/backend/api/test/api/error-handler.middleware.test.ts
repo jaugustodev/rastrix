@@ -4,7 +4,7 @@ import { createErrorHandler } from "../../src/api/middlewares/error-handler.midd
 import {
   InvalidNotificationError,
   NotificationNotFoundError,
-} from "../../src/domain/notification/notification.errors.ts";
+} from "@rastrix-demo/domain";
 
 function handle(err: Error) {
   const logger = { info: vi.fn(), error: vi.fn() };

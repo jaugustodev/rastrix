@@ -1,4 +1,4 @@
-import { CHANNELS, NOTIFICATION_STATUSES } from "../../domain/notification/notification.entity.ts";
+import { CHANNELS, NOTIFICATION_STATUSES } from "@rastrix-demo/domain";
 
 const jsonContent = (ref: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${ref}` } },

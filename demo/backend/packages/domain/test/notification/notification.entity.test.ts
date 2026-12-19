@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Notification } from "../../../src/domain/notification/notification.entity.ts";
+import { Notification } from "../../src/notification/notification.entity.ts";
 import type {
   CreateNotificationInput,
   RestoreNotificationInput,
-} from "../../../src/domain/contracts/notification/notification.ts";
+} from "../../src/contracts/notification/notification.ts";
 import {
   InvalidNotificationError,
   InvalidNotificationStateError,
-} from "../../../src/domain/notification/notification.errors.ts";
+} from "../../src/notification/notification.errors.ts";
 
 const emailInput: CreateNotificationInput = {
   channel: "email",

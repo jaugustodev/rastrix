@@ -1,4 +1,4 @@
-import type { Notification } from "../../../domain/notification/notification.entity.ts";
+import type { Notification } from "../../notification/notification.entity.ts";
 import type { NotificationFilters } from "./notification-filters.ts";
 
 export interface NotificationRepository {

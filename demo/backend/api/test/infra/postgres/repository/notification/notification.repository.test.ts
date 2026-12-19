@@ -1,7 +1,6 @@
 import type { Pool } from "pg";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Notification } from "../../../../../src/domain/notification/notification.entity.ts";
-import { NotificationRepositoryError } from "../../../../../src/domain/notification/notification.errors.ts";
+import { Notification, NotificationRepositoryError } from "@rastrix-demo/domain";
 import { PostgresNotificationRepository } from "../../../../../src/infra/postgres/repository/notification/notification.repository.ts";
 
 describe("PostgresNotificationRepository", () => {

@@ -1,8 +1,10 @@
 import type { Pool, QueryResultRow } from "pg";
-import type { NotificationFilters } from "../../../../application/contracts/notification/notification-filters.ts";
-import type { NotificationRepository } from "../../../../application/contracts/notification/notification-repository.ts";
-import type { Notification } from "../../../../domain/notification/notification.entity.ts";
-import { NotificationRepositoryError } from "../../../../domain/notification/notification.errors.ts";
+import {
+  NotificationRepositoryError,
+  type NotificationFilters,
+  type NotificationRepository,
+  type Notification,
+} from "@rastrix-demo/domain";
 import type { NotificationRow } from "../../../contracts/postgres/notification-row.ts";
 import { toNotification } from "../../mappers/notification-row.mapper.ts";
 

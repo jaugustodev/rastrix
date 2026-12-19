@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import type { Notification } from "../../domain/notification/notification.entity.ts";
+import type { Notification } from "@rastrix-demo/domain";
 import { toNotificationResponse } from "../mappers/notification.mapper.ts";
 import { listNotificationsQuerySchema, sendNotificationSchema } from "../schemas/notification.schema.ts";
 import type { SendNotification } from "../../application/contracts/notification/send-notification.ts";

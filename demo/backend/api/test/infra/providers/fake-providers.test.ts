@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { Notification } from "../../../src/domain/notification/notification.entity.ts";
+import { Notification } from "@rastrix-demo/domain";
 import { EmailProvider } from "../../../src/infra/providers/email.provider.ts";
 import { SmsProvider } from "../../../src/infra/providers/sms.provider.ts";
 import { PushProvider } from "../../../src/infra/providers/push.provider.ts";

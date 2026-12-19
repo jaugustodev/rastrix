@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Notification } from "../../../src/domain/notification/notification.entity.ts";
+import { Notification } from "@rastrix-demo/domain";
 import { PostgresNotificationRepository } from "../../../src/infra/postgres/repository/notification/notification.repository.ts";
 import { createTestDatabase } from "./test-database.ts";
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { ListNotificationsUseCase } from "../../../src/application/notification/list-notifications.use-case.ts";
-import { Notification } from "../../../src/domain/notification/notification.entity.ts";
+import { Notification } from "@rastrix-demo/domain";
 import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
 
 describe("ListNotificationsUseCase", () => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toNotificationResponse } from "../../src/api/mappers/notification.mapper.ts";
-import { Notification } from "../../src/domain/notification/notification.entity.ts";
+import { Notification } from "@rastrix-demo/domain";
 
 function makeEmailNotification(): Notification {
   return Notification.create({

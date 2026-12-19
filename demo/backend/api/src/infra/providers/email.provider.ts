@@ -1,4 +1,4 @@
-import type { Channel, Notification } from "../../domain/notification/notification.entity.ts";
+import type { Channel, Notification } from "@rastrix-demo/domain";
 import type { NotificationProvider } from "../../application/contracts/notification/notification-provider.ts";
 import type { Logger } from "@rastrix-demo/shared";
 import { simulateLatency } from "./fake-provider.utils.ts";

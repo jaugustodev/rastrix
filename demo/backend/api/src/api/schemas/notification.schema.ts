@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CHANNELS, NOTIFICATION_STATUSES } from "../../domain/notification/notification.entity.ts";
+import { CHANNELS, NOTIFICATION_STATUSES } from "@rastrix-demo/domain";
 
 const message = z.string().trim().min(1).max(1000);
 

@@ -3,7 +3,7 @@ import type { Logger } from "@rastrix-demo/shared";
 import {
     InvalidNotificationError,
     NotificationNotFoundError,
-} from "../../domain/notification/notification.errors.ts";
+} from "@rastrix-demo/domain";
 
 export function createErrorHandler(logger: Logger): ErrorRequestHandler {
     return (err, _req, res, _next) => {

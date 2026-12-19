@@ -6,7 +6,7 @@ import { SendNotificationUseCase } from "../../../src/application/notification/s
 import {
   InvalidNotificationError,
   ProviderNotFoundError,
-} from "../../../src/domain/notification/notification.errors.ts";
+} from "@rastrix-demo/domain";
 import type { NotificationProvider } from "../../../src/application/contracts/notification/notification-provider.ts";
 import type { NotificationProviderRegistry } from "../../../src/application/contracts/notification/notification-provider-registry.ts";
 import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";

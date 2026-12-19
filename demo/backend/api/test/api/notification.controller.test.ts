@@ -3,8 +3,7 @@ import express from "express";
 import request from "supertest";
 import { NotificationController } from "../../src/api/controllers/notification.controller.ts";
 import { createErrorHandler } from "../../src/api/middlewares/error-handler.middleware.ts";
-import { Notification } from "../../src/domain/notification/notification.entity.ts";
-import { NotificationNotFoundError } from "../../src/domain/notification/notification.errors.ts";
+import { Notification, NotificationNotFoundError } from "@rastrix-demo/domain";
 
 const validEmail = {
   channel: "email",

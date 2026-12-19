@@ -1,4 +1,4 @@
-import { Notification } from "../../../domain/notification/notification.entity.ts";
+import { Notification } from "@rastrix-demo/domain";
 import type { NotificationRow } from "../../contracts/postgres/notification-row.ts";
 
 export function toNotification(row: NotificationRow): Notification {

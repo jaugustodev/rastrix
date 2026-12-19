@@ -1,4 +1,4 @@
-import type { Notification } from "../../../domain/notification/notification.entity.ts";
+import type { Notification } from "@rastrix-demo/domain";
 
 export interface GetNotification {
   execute(id: string): Promise<Notification>;

@@ -1,7 +1,5 @@
-import type { Notification } from "../../domain/notification/notification.entity.ts";
+import type { Notification, NotificationFilters, NotificationRepository } from "@rastrix-demo/domain";
 import type { ListNotifications } from "../contracts/notification/list-notifications.ts";
-import type { NotificationFilters } from "../contracts/notification/notification-filters.ts";
-import type { NotificationRepository } from "../contracts/notification/notification-repository.ts";
 
 export class ListNotificationsUseCase implements ListNotifications {
   constructor(private readonly repository: NotificationRepository) {}

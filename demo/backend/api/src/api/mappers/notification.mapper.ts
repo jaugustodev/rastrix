@@ -1,4 +1,4 @@
-import type { Notification } from "../../domain/notification/notification.entity.ts";
+import type { Notification } from "@rastrix-demo/domain";
 import type { NotificationResponse } from "../contracts/notification-response.ts";
 
 export function toNotificationResponse(notification: Notification): NotificationResponse {

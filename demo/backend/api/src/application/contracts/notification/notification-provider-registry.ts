@@ -1,4 +1,4 @@
-import type { Channel } from "../../../domain/notification/notification.entity.ts";
+import type { Channel } from "@rastrix-demo/domain";
 import type { NotificationProvider } from "./notification-provider.ts";
 
 export interface NotificationProviderRegistry {
