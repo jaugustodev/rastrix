@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { CreateNotificationInput, RestoreNotificationInput } from "../contracts/notification/notification.ts";
 import { InvalidNotificationError, InvalidNotificationStateError } from "./notification.errors.ts";
 
-export const CHANNELS = ["email", "sms", "push"] as const;
+export const CHANNELS = ["email", "sms"] as const;
 export const NOTIFICATION_STATUSES = ["pending", "sent", "failed"] as const;
 
 export type Channel = (typeof CHANNELS)[number];

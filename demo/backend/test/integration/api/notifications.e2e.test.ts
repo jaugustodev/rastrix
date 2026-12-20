@@ -42,16 +42,12 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
     expect(listed.body).toEqual([created.body]);
   });
 
-  it("sends through every channel", async () => {
+  it("sends an sms", async () => {
     const sms = await request(app)
       .post("/notifications")
       .send({ channel: "sms", recipient: "+5511999999999", message: "Your code is 1234" });
-    const push = await request(app)
-      .post("/notifications")
-      .send({ channel: "push", recipient: "device-token-abc", message: "New message" });
 
     expect(sms.status).toBe(201);
-    expect(push.status).toBe(201);
   });
 
   it("returns 400 for an invalid body", async () => {

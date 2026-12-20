@@ -130,7 +130,7 @@ describe("PostgresNotificationRepository (real Postgres)", () => {
     });
 
     it("returns an empty list when nothing matches", async () => {
-      expect(await repository.findAll({ channel: "push" })).toEqual([]);
+      expect(await repository.findAll({ channel: "email", status: "sent" })).toEqual([]);
     });
   });
 

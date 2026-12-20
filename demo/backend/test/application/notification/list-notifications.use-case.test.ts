@@ -35,6 +35,6 @@ describe("ListNotificationsUseCase", () => {
   });
 
   it("returns an empty list when nothing matches", async () => {
-    expect(await useCase.execute({ channel: "push" })).toEqual([]);
+    expect(await useCase.execute({ channel: "email", status: "sent" })).toEqual([]);
   });
 });

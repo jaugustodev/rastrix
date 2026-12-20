@@ -15,8 +15,8 @@ describe("GetNotificationUseCase", () => {
 
   it("returns the notification with the given id", async () => {
     const notification = Notification.create({
-      channel: "push",
-      recipient: "device-token-abc",
+      channel: "sms",
+      recipient: "+5511999999999",
       message: "Hi",
     });
     await repository.save(notification);

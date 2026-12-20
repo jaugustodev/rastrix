@@ -156,27 +156,16 @@ export const openApiDocument = {
         },
         required: ["channel", "recipient", "message"],
       },
-      SendPushRequest: {
-        type: "object",
-        properties: {
-          channel: { type: "string", const: "push" },
-          recipient: { type: "string", description: "Device token.", example: "device-token-abc" },
-          message: { type: "string", minLength: 1, maxLength: 1000, example: "You have a new message" },
-        },
-        required: ["channel", "recipient", "message"],
-      },
       SendNotificationRequest: {
         oneOf: [
           { $ref: "#/components/schemas/SendEmailRequest" },
           { $ref: "#/components/schemas/SendSmsRequest" },
-          { $ref: "#/components/schemas/SendPushRequest" },
         ],
         discriminator: {
           propertyName: "channel",
           mapping: {
             email: "#/components/schemas/SendEmailRequest",
             sms: "#/components/schemas/SendSmsRequest",
-            push: "#/components/schemas/SendPushRequest",
           },
         },
       },

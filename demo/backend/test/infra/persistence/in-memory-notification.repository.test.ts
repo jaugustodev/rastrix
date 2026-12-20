@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Notification } from "../../../src/domain/notification/notification.entity.ts";
 import type { NotificationRepository } from "../../../src/application/contracts/notification/notification-repository.ts";
-import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts"
+import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
 
 function makeEmail(recipient = "ana@example.com"): Notification {
   return Notification.create({
@@ -87,7 +87,7 @@ describe("InMemoryNotificationRepository", () => {
     });
 
     it("returns an empty list when nothing matches", async () => {
-      expect(await repository.findAll({ channel: "push" })).toEqual([]);
+      expect(await repository.findAll({ channel: "email", status: "sent" })).toEqual([]);
     });
 
     it("returns a new array so callers cannot change the stored data", async () => {
