@@ -23,6 +23,9 @@ services:
     build: .
     ports:
       - "3000:3000"
+    env_file:
+      - path: .env.api
+        required: false
     environment:
       PORT: 3000
       DATABASE_URL: postgresql://rastrix:rastrix@notifications-db:5432/notifications
