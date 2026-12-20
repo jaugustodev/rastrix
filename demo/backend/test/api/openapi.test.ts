@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import request from "supertest";
 import { createContainer } from "../../src/api/container.ts";
 
-const { app } = createContainer();
+const { app } = createContainer({ port: 0, database: { url: "" }, queues: { email: "", sms: "" } });
 
 describe("GET /openapi.json", () => {
   it("documents every notification route", async () => {

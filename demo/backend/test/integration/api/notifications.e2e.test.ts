@@ -5,16 +5,22 @@ import type { Pool } from "pg";
 import { createTestDatabase } from "../postgres/test-database.ts";
 import type { NotificationQueue } from "../../../src/application/contracts/notification/notification-queue.ts";
 import { createContainer } from "../../../src/api/container.ts";
-import { config } from "../../../src/api/config.ts";
+
+const queue = vi.hoisted(() => ({ enqueue: vi.fn<NotificationQueue["enqueue"]>() }));
+
+vi.mock("../../../src/infra/sqs/sqs-notification.queue.ts", () => ({
+  SqsNotificationQueue: class {
+    enqueue = queue.enqueue;
+  },
+}));
 
 describe("Notifications API (wired by the container, real Postgres)", () => {
-  const queue = { enqueue: vi.fn<NotificationQueue["enqueue"]>() };
   let app: Express;
   let pool: Pool;
 
   beforeAll(async () => {
     const url = await createTestDatabase("api");
-    ({ app, pool } = createContainer({ ...config, database: { url } }, queue));
+    ({ app, pool } = createContainer({ port: 0, database: { url }, queues: { email: "", sms: "" } }));
   });
 
   beforeEach(async () => {

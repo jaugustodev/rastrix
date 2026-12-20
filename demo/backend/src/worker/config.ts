@@ -6,12 +6,20 @@ export interface Config {
   queues: QueueUrls;
 }
 
+const databaseUrl = process.env.DATABASE_URL ?? "";
+
+if (databaseUrl === "") {
+  throw new Error("DATABASE_URL is not set. Copy .env.worker.example to .env.worker.");
+}
+
+const emailQueueUrl = process.env.EMAIL_QUEUE_URL ?? "";
+const smsQueueUrl = process.env.SMS_QUEUE_URL ?? "";
+
+if (emailQueueUrl === "" || smsQueueUrl === "") {
+  throw new Error("EMAIL_QUEUE_URL and SMS_QUEUE_URL must be set. Copy .env.worker.example to .env.worker.");
+}
+
 export const config: Config = {
-  database: {
-    url: process.env.DATABASE_URL ?? "",
-  },
-  queues: {
-    email: process.env.EMAIL_QUEUE_URL ?? "",
-    sms: process.env.SMS_QUEUE_URL ?? "",
-  },
+  database: { url: databaseUrl },
+  queues: { email: emailQueueUrl, sms: smsQueueUrl },
 };
