@@ -20,7 +20,9 @@ services:
     restart: unless-stopped
 
   demo-api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.api
     ports:
       - "3000:3000"
     env_file:
@@ -30,6 +32,25 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://rastrix:rastrix@notifications-db:5432/notifications
       OTEL_SERVICE_NAME: rastrix-demo-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      notifications-db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+
+  demo-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    env_file:
+      - path: .env.worker
+        required: false
+    environment:
+      DATABASE_URL: postgresql://rastrix:rastrix@notifications-db:5432/notifications
+      OTEL_SERVICE_NAME: rastrix-demo-worker
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
     extra_hosts:
       - "host.docker.internal:host-gateway"
