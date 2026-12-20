@@ -1,21 +1,25 @@
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, vi, type Mock } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
 import type { Pool } from "pg";
+import { createTestDatabase } from "../postgres/test-database.ts";
+import type { NotificationQueue } from "../../../src/application/contracts/notification/notification-queue.ts";
 import { createContainer } from "../../../src/api/container.ts";
 import { config } from "../../../src/api/config.ts";
-import { createTestDatabase } from "../postgres/test-database.ts";
 
 describe("Notifications API (wired by the container, real Postgres)", () => {
+  const queue = { enqueue: vi.fn<NotificationQueue["enqueue"]>() };
   let app: Express;
   let pool: Pool;
 
   beforeAll(async () => {
     const url = await createTestDatabase("api");
-    ({ app, pool } = createContainer({ ...config, database: { url } }));
+    ({ app, pool } = createContainer({ ...config, database: { url } }, queue));
   });
 
   beforeEach(async () => {
+    vi.resetAllMocks();
+    queue.enqueue.mockResolvedValue(undefined);
     await pool.query("TRUNCATE notifications");
   });
 
@@ -23,7 +27,7 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
     await pool.end();
   });
 
-  it("sends an email, then finds it by id and in the list", async () => {
+  it("accepts an email, stores it as pending and puts it in the queue", async () => {
     const created = await request(app).post("/notifications").send({
       channel: "email",
       recipient: "ana@example.com",
@@ -31,8 +35,9 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
       message: "Hello!",
     });
 
-    expect(created.status).toBe(201);
-    expect(created.body.status).toBe("sent");
+    expect(created.status).toBe(202);
+    expect(created.body.status).toBe("pending");
+    expect(queue.enqueue).toHaveBeenCalledWith(expect.objectContaining({ id: created.body.id }));
 
     const found = await request(app).get(`/notifications/${created.body.id}`);
     expect(found.status).toBe(200);
@@ -42,18 +47,31 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
     expect(listed.body).toEqual([created.body]);
   });
 
-  it("sends an sms", async () => {
+  it("accepts an sms", async () => {
     const sms = await request(app)
       .post("/notifications")
       .send({ channel: "sms", recipient: "+5511999999999", message: "Your code is 1234" });
 
-    expect(sms.status).toBe(201);
+    expect(sms.status).toBe(202);
+  });
+
+  it("still answers 202 when the queue fails, and the notification stays pending", async () => {
+    queue.enqueue.mockRejectedValue(new Error("Could not load credentials from any providers"));
+
+    const created = await request(app)
+      .post("/notifications")
+      .send({ channel: "sms", recipient: "+5511999999999", message: "Your code is 1234" });
+
+    expect(created.status).toBe(202);
+    const found = await request(app).get(`/notifications/${created.body.id}`);
+    expect(found.body.status).toBe("pending");
   });
 
   it("returns 400 for an invalid body", async () => {
     const res = await request(app).post("/notifications").send({ channel: "email" });
 
     expect(res.status).toBe(400);
+    expect(queue.enqueue).not.toHaveBeenCalled();
   });
 
   it("returns 404 for an unknown id", async () => {
