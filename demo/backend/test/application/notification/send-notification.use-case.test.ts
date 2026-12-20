@@ -1,13 +1,12 @@
-import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
+import { describe, it, expect, vi, beforeEach, type Mock, type Mocked } from "vitest";
 import { InvalidNotificationError, NotificationRepositoryError } from "../../../src/domain/notification/notification.errors.ts";
-import { Notification } from "../../../src/domain/notification/notification.entity.ts";
 import type { Logger } from "../../../src/shared/logger.ts";
 import type { NotificationQueue } from "../../../src/application/contracts/notification/notification-queue.ts";
+import type { NotificationRepository } from "../../../src/application/contracts/notification/notification-repository.ts";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
-import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
 
 describe("SendNotificationUseCase", () => {
-  let repository: InMemoryNotificationRepository;
+  let repository: Mocked<NotificationRepository>;
   let queue: { enqueue: Mock<NotificationQueue["enqueue"]> };
   let logger: { info: Mock<Logger["info"]>; error: Mock<Logger["error"]> };
   let useCase: SendNotificationUseCase;
@@ -20,7 +19,12 @@ describe("SendNotificationUseCase", () => {
   };
 
   beforeEach(() => {
-    repository = new InMemoryNotificationRepository();
+    repository = {
+      save: vi.fn().mockResolvedValue(undefined),
+      findById: vi.fn(),
+      findAll: vi.fn(),
+      count: vi.fn(),
+    };
     queue = { enqueue: vi.fn<NotificationQueue["enqueue"]>().mockResolvedValue(undefined) };
     logger = { info: vi.fn<Logger["info"]>(), error: vi.fn<Logger["error"]>() };
     useCase = new SendNotificationUseCase(repository, queue, logger);
@@ -35,15 +39,16 @@ describe("SendNotificationUseCase", () => {
   });
 
   it("saves the notification before putting it in the queue", async () => {
-    let savedWhenEnqueued: Notification | undefined;
-    queue.enqueue.mockImplementation(async (notification) => {
-      savedWhenEnqueued = await repository.findById(notification.id);
+    let savesWhenEnqueued = 0;
+    queue.enqueue.mockImplementation(async () => {
+      savesWhenEnqueued = repository.save.mock.calls.length;
     });
 
     const notification = await useCase.execute(emailInput);
 
+    expect(repository.save).toHaveBeenCalledWith(notification);
     expect(queue.enqueue).toHaveBeenCalledWith(notification);
-    expect(savedWhenEnqueued).toBe(notification);
+    expect(savesWhenEnqueued).toBe(1);
   });
 
   it("still returns the pending notification when the queue fails, and logs the error", async () => {
@@ -53,7 +58,7 @@ describe("SendNotificationUseCase", () => {
     const notification = await useCase.execute(emailInput);
 
     expect(notification.status).toBe("pending");
-    expect(await repository.findById(notification.id)).toBe(notification);
+    expect(repository.save).toHaveBeenCalledWith(notification);
     expect(logger.error).toHaveBeenCalledWith(
       { err: error, notificationId: notification.id, channel: "email" },
       "Notification enqueue failed",
@@ -71,12 +76,12 @@ describe("SendNotificationUseCase", () => {
       InvalidNotificationError,
     );
 
-    expect(await repository.findAll({})).toEqual([]);
+    expect(repository.save).not.toHaveBeenCalled();
     expect(queue.enqueue).not.toHaveBeenCalled();
   });
 
   it("does not enqueue when saving fails", async () => {
-    vi.spyOn(repository, "save").mockRejectedValue(new NotificationRepositoryError("Saving failed"));
+    repository.save.mockRejectedValue(new NotificationRepositoryError("Saving failed"));
 
     await expect(useCase.execute(emailInput)).rejects.toThrow(NotificationRepositoryError);
 

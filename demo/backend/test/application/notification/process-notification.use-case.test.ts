@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock, type Mocked } from "vitest";
 import type { Counter, Histogram } from "@opentelemetry/api";
 import { Notification } from "../../../src/domain/notification/notification.entity.ts";
 import { NotificationNotFoundError, ProviderNotFoundError } from "../../../src/domain/notification/notification.errors.ts";
-import { InMemoryNotificationRepository } from "../../../src/infra/persistence/in-memory-notification.repository.ts";
+import type { NotificationRepository } from "../../../src/application/contracts/notification/notification-repository.ts";
 import type { Logger } from "../../../src/shared/logger.ts";
 import type { Metrics } from "../../../src/shared/metrics.ts";
 import type { NotificationProvider } from "../../../src/application/contracts/notification/notification-provider.ts";
@@ -10,7 +10,7 @@ import type { NotificationProviderRegistry } from "../../../src/application/cont
 import { ProcessNotificationUseCase } from "../../../src/application/notification/process-notification.use-case.ts";
 
 describe("ProcessNotificationUseCase", () => {
-  let repository: InMemoryNotificationRepository;
+  let repository: Mocked<NotificationRepository>;
   let emailProvider: NotificationProvider & { send: ReturnType<typeof vi.fn> };
   let registry: NotificationProviderRegistry & { get: ReturnType<typeof vi.fn> };
   let metrics: Metrics & {
@@ -21,8 +21,19 @@ describe("ProcessNotificationUseCase", () => {
   let useCase: ProcessNotificationUseCase;
   let email: Notification;
 
-  beforeEach(async () => {
-    repository = new InMemoryNotificationRepository();
+  beforeEach(() => {
+    email = Notification.create({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+    });
+    repository = {
+      save: vi.fn().mockResolvedValue(undefined),
+      findById: vi.fn().mockResolvedValue(email),
+      findAll: vi.fn(),
+      count: vi.fn(),
+    };
     emailProvider = { channel: "email", send: vi.fn().mockResolvedValue(undefined) };
     registry = { get: vi.fn().mockReturnValue(emailProvider) };
     metrics = {
@@ -31,14 +42,6 @@ describe("ProcessNotificationUseCase", () => {
     };
     logger = { info: vi.fn<Logger["info"]>(), error: vi.fn<Logger["error"]>() };
     useCase = new ProcessNotificationUseCase(repository, registry, metrics, logger);
-
-    email = Notification.create({
-      channel: "email",
-      recipient: "ana@example.com",
-      subject: "Welcome",
-      message: "Hello!",
-    });
-    await repository.save(email);
   });
 
   afterEach(() => {
@@ -55,9 +58,9 @@ describe("ProcessNotificationUseCase", () => {
     await useCase.execute(email.id);
 
     expect(emailProvider.send).toHaveBeenCalledWith(email);
-    const saved = await repository.findById(email.id);
-    expect(saved?.status).toBe("sent");
-    expect(saved?.sentAt).toBeInstanceOf(Date);
+    expect(repository.save).toHaveBeenCalledWith(email);
+    expect(email.status).toBe("sent");
+    expect(email.sentAt).toBeInstanceOf(Date);
   });
 
   it("saves the notification as failed when the provider throws, and logs the error", async () => {
@@ -66,9 +69,9 @@ describe("ProcessNotificationUseCase", () => {
 
     await useCase.execute(email.id);
 
-    const saved = await repository.findById(email.id);
-    expect(saved?.status).toBe("failed");
-    expect(saved?.failureReason).toBe("Provider unavailable");
+    expect(repository.save).toHaveBeenCalledWith(email);
+    expect(email.status).toBe("failed");
+    expect(email.failureReason).toBe("Provider unavailable");
     expect(logger.error).toHaveBeenCalledWith(
       { err: error, notificationId: email.id, channel: "email" },
       "Notification send failed",
@@ -80,10 +83,12 @@ describe("ProcessNotificationUseCase", () => {
 
     await useCase.execute(email.id);
 
-    expect((await repository.findById(email.id))?.failureReason).toBe("Unknown provider error");
+    expect(email.failureReason).toBe("Unknown provider error");
   });
 
   it("throws NotificationNotFoundError when the id does not exist, and sends nothing", async () => {
+    repository.findById.mockResolvedValue(undefined);
+
     await expect(useCase.execute("unknown-id")).rejects.toThrow(NotificationNotFoundError);
 
     expect(emailProvider.send).not.toHaveBeenCalled();
@@ -91,7 +96,6 @@ describe("ProcessNotificationUseCase", () => {
 
   it("skips a notification that was already processed, so a repeated message does not send twice", async () => {
     email.markAsSent();
-    await repository.save(email);
 
     await useCase.execute(email.id);
 
@@ -109,7 +113,8 @@ describe("ProcessNotificationUseCase", () => {
 
     await expect(useCase.execute(email.id)).rejects.toThrow(ProviderNotFoundError);
 
-    expect((await repository.findById(email.id))?.status).toBe("pending");
+    expect(email.status).toBe("pending");
+    expect(repository.save).not.toHaveBeenCalled();
   });
 
   describe("metrics", () => {
@@ -140,7 +145,6 @@ describe("ProcessNotificationUseCase", () => {
 
     it("records nothing when the notification was already processed", async () => {
       email.markAsSent();
-      await repository.save(email);
 
       await useCase.execute(email.id);
 
