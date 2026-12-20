@@ -1,9 +1,9 @@
 import { createContainer } from "./container.ts";
-import { logger } from "./infra/observability/logger.ts";
-import { config } from "./shared/config.ts";
+import { logger } from "../infra/observability/logger.ts";
+import { config } from "./config.ts";
 
 if (config.database.url === "") {
-  throw new Error("DATABASE_URL is not set. Copy .env.example to .env.");
+  throw new Error("DATABASE_URL is not set. Copy .env.api.example to .env.api.");
 }
 
 const { app } = createContainer(config);

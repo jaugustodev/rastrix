@@ -4,12 +4,11 @@
   "private": true,
   "description": "Sample Node.js + TypeScript + Express API that breaks on purpose, so you can see the Rastrix agent find the root cause of incidents.",
   "type": "module",
-  "main": "dist/main.js",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
-    "dev:debug": "tsx watch --inspect --env-file-if-exists=.env --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
+    "dev:api": "tsx watch --env-file-if-exists=.env.api --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/api/main.ts",
+    "dev:api:debug": "tsx watch --inspect --env-file-if-exists=.env.api --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/api/main.ts",
     "build": "tsc",
-    "start": "node --env-file-if-exists=.env --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/main.js",
+    "start:api": "node --env-file-if-exists=.env.api --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/api/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
@@ -20,7 +19,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jaugustodev/rastrix.git",
-    "directory": "demo"
+    "directory": "demo/backend"
   },
   "homepage": "https://github.com/jaugustodev/rastrix#readme",
   "bugs": {

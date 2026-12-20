@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import { createContainer } from "../../src/container.ts";
+import { createContainer } from "../../src/api/container.ts";
 
 const { app } = createContainer();
 

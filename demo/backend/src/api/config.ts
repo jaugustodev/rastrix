@@ -1,6 +1,4 @@
-export interface DatabaseConfig {
-  url: string;
-}
+import type { DatabaseConfig } from "../infra/contracts/postgres/database-config.ts";
 
 export interface Config {
   port: number;

@@ -18,4 +18,4 @@ COPY --from=builder --chown=node:node /app/package.json ./
 COPY --from=builder --chown=node:node /app/dist ./dist
 USER node
 EXPOSE 3000
-CMD ["node", "--import", "./dist/infra/observability/register-hooks.js", "--import", "./dist/infra/observability/otel.js", "dist/main.js"]
+CMD ["node", "--import", "./dist/infra/observability/register-hooks.js", "--import", "./dist/infra/observability/otel.js", "dist/api/main.js"]

@@ -2,8 +2,8 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
 import type { Pool } from "pg";
-import { createContainer } from "../../../src/container.ts";
-import { config } from "../../../src/shared/config.ts";
+import { createContainer } from "../../../src/api/container.ts";
+import { config } from "../../../src/api/config.ts";
 import { createTestDatabase } from "../postgres/test-database.ts";
 
 describe("Notifications API (wired by the container, real Postgres)", () => {
