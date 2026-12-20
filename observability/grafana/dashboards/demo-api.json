@@ -49,7 +49,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"rastrix-demo\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"rastrix-demo-api\"}[5m])))",
           "legendFormat": "{{http_route}}"
         }
       ]
@@ -77,7 +77,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (http_response_status_code) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\"}[5m]))",
+          "expr": "sum by (http_response_status_code) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo-api\"}[5m]))",
           "legendFormat": "{{http_response_status_code}}"
         }
       ]
@@ -107,7 +107,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\", http_response_status_code=~\"5..\"}[5m])) or sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\"}[5m])) * 0) / sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo\"}[5m]))",
+          "expr": "(sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo-api\", http_response_status_code=~\"5..\"}[5m])) or sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo-api\"}[5m])) * 0) / sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{job=\"rastrix-demo-api\"}[5m]))",
           "legendFormat": "{{http_request_method}} {{http_route}}"
         }
       ]
@@ -148,7 +148,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (channel, status) (rate(notifications_processed_total{job=\"rastrix-demo\"}[5m]))",
+          "expr": "sum by (channel, status) (rate(notifications_processed_total{job=\"rastrix-demo-api\"}[5m]))",
           "legendFormat": "{{channel}} {{status}}"
         }
       ]
@@ -178,7 +178,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo\", status=\"failed\"}[5m])) or sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo\"}[5m])) * 0) / sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo\"}[5m]))",
+          "expr": "(sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-api\", status=\"failed\"}[5m])) or sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-api\"}[5m])) * 0) / sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-api\"}[5m]))",
           "legendFormat": "{{channel}}"
         }
       ]
@@ -206,7 +206,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, channel) (rate(notification_provider_duration_milliseconds_bucket{job=\"rastrix-demo\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, channel) (rate(notification_provider_duration_milliseconds_bucket{job=\"rastrix-demo-api\"}[5m])))",
           "legendFormat": "{{channel}}"
         }
       ]
@@ -235,7 +235,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(notifications_stored{job=\"rastrix-demo\"})",
+          "expr": "sum(notifications_stored{job=\"rastrix-demo-api\"})",
           "legendFormat": "stored"
         }
       ]
@@ -277,7 +277,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (db_operation_name) (rate(db_client_operation_duration_seconds_count{job=\"rastrix-demo\"}[5m]))",
+          "expr": "sum by (db_operation_name) (rate(db_client_operation_duration_seconds_count{job=\"rastrix-demo-api\"}[5m]))",
           "legendFormat": "{{db_operation_name}}"
         }
       ]
@@ -305,7 +305,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, db_operation_name) (rate(db_client_operation_duration_seconds_bucket{job=\"rastrix-demo\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, db_operation_name) (rate(db_client_operation_duration_seconds_bucket{job=\"rastrix-demo-api\"}[5m])))",
           "legendFormat": "{{db_operation_name}}"
         }
       ]
@@ -334,7 +334,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (db_client_connection_state) (db_client_connection_count{job=\"rastrix-demo\"})",
+          "expr": "sum by (db_client_connection_state) (db_client_connection_count{job=\"rastrix-demo-api\"})",
           "legendFormat": "{{db_client_connection_state}}"
         }
       ]
@@ -376,7 +376,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(process_cpu_time_seconds_total{job=\"rastrix-demo\"}[1m]))",
+          "expr": "sum(rate(process_cpu_time_seconds_total{job=\"rastrix-demo-api\"}[1m]))",
           "legendFormat": "cpu"
         }
       ]
@@ -405,7 +405,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(process_memory_usage{job=\"rastrix-demo\"})",
+          "expr": "sum(process_memory_usage{job=\"rastrix-demo-api\"})",
           "legendFormat": "rss"
         }
       ]
@@ -434,7 +434,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(v8js_memory_heap_used_bytes{job=\"rastrix-demo\"})",
+          "expr": "sum(v8js_memory_heap_used_bytes{job=\"rastrix-demo-api\"})",
           "legendFormat": "heap used"
         }
       ]
@@ -464,7 +464,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(nodejs_eventloop_utilization_ratio{job=\"rastrix-demo\"})",
+          "expr": "max(nodejs_eventloop_utilization_ratio{job=\"rastrix-demo-api\"})",
           "legendFormat": "utilization"
         }
       ]
@@ -493,7 +493,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(nodejs_eventloop_delay_p99_seconds{job=\"rastrix-demo\"})",
+          "expr": "max(nodejs_eventloop_delay_p99_seconds{job=\"rastrix-demo-api\"})",
           "legendFormat": "p99"
         }
       ]
@@ -533,7 +533,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{service_name=\"rastrix-demo\"}"
+          "expr": "{service_name=\"rastrix-demo-api\"}"
         }
       ]
     },
@@ -555,7 +555,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{resource.service.name=\"rastrix-demo\"}",
+          "query": "{resource.service.name=\"rastrix-demo-api\"}",
           "limit": 20
         }
       ]
