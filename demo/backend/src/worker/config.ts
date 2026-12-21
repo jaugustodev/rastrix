@@ -7,13 +7,12 @@ export interface Config {
 }
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
+const emailQueueUrl = process.env.EMAIL_QUEUE_URL ?? "";
+const smsQueueUrl = process.env.SMS_QUEUE_URL ?? "";
 
 if (databaseUrl === "") {
   throw new Error("DATABASE_URL is not set. Copy .env.worker.example to .env.worker.");
 }
-
-const emailQueueUrl = process.env.EMAIL_QUEUE_URL ?? "";
-const smsQueueUrl = process.env.SMS_QUEUE_URL ?? "";
 
 if (emailQueueUrl === "" || smsQueueUrl === "") {
   throw new Error("EMAIL_QUEUE_URL and SMS_QUEUE_URL must be set. Copy .env.worker.example to .env.worker.");

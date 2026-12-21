@@ -5,7 +5,7 @@ import type { Logger } from "../../shared/logger.ts";
 export class EmailProvider implements NotificationProvider {
   readonly channel: Channel = "email";
 
-  constructor(private readonly logger: Logger,) {}
+  constructor(private readonly logger: Logger) {}
 
   async send(notification: Notification): Promise<void> {
     this.logger.info(

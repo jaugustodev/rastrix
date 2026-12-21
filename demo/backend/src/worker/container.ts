@@ -12,7 +12,6 @@ import { SmsProvider } from "../infra/providers/sms.provider.ts";
 import { SqsNotificationConsumer } from "../infra/sqs/sqs-notification.consumer.ts";
 import type { Config } from "./config.ts";
 
-
 export function createContainer(config: Config) {
   const pool = createPool(config.database, logger);
   const notificationRepository = new PostgresNotificationRepository(pool);
