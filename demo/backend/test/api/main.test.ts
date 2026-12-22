@@ -1,20 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createContainer, listen, info } = vi.hoisted(() => ({
+const { createContainer, listen, close, end, info, onShutdown } = vi.hoisted(() => ({
   createContainer: vi.fn(),
   listen: vi.fn(),
+  close: vi.fn(),
+  end: vi.fn(),
   info: vi.fn(),
+  onShutdown: vi.fn(),
 }));
 
 vi.mock("../../src/api/container.ts", () => ({ createContainer }));
 vi.mock("../../src/infra/observability/logger.ts", () => ({ logger: { info } }));
+vi.mock("../../src/infra/process/graceful-shutdown.ts", () => ({ onShutdown }));
 
 describe("main", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.resetAllMocks();
-    createContainer.mockReturnValue({ app: { listen } });
-    listen.mockImplementation((_port: number, onListening: () => void) => onListening());
+    createContainer.mockReturnValue({ app: { listen }, pool: { end } });
+    listen.mockImplementation((_port: number, onListening: () => void) => {
+      onListening();
+      return { close };
+    });
+    close.mockImplementation((callback: (error?: Error) => void) => callback());
+    end.mockResolvedValue(undefined);
     vi.stubEnv("PORT", "3010");
     vi.stubEnv("DATABASE_URL", "postgresql://rastrix:rastrix@localhost:5432/notifications");
     vi.stubEnv("EMAIL_QUEUE_URL", "https://sqs.us-east-1.amazonaws.com/123456789012/rastrix-demo-email");
@@ -38,6 +47,33 @@ describe("main", () => {
     });
     expect(listen).toHaveBeenCalledWith(3010, expect.any(Function));
     expect(info).toHaveBeenCalledWith("Server running at http://localhost:3010");
+  });
+
+  it("on shutdown, stops taking requests and then closes the database pool", async () => {
+    const order: string[] = [];
+    close.mockImplementation((callback: (error?: Error) => void) => {
+      order.push("close");
+      callback();
+    });
+    end.mockImplementation(async () => {
+      order.push("end");
+    });
+    await import("../../src/api/main.ts");
+
+    const [stop] = onShutdown.mock.calls[0] as [() => Promise<void>];
+    await stop();
+
+    expect(order).toEqual(["close", "end"]);
+  });
+
+  it("on shutdown, fails when the server cannot be closed", async () => {
+    close.mockImplementation((callback: (error?: Error) => void) => callback(new Error("Server is not running.")));
+    await import("../../src/api/main.ts");
+
+    const [stop] = onShutdown.mock.calls[0] as [() => Promise<void>];
+
+    await expect(stop()).rejects.toThrow("Server is not running.");
+    expect(end).not.toHaveBeenCalled();
   });
 
   it.each([

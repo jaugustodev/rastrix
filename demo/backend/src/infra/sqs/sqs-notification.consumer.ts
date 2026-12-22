@@ -4,6 +4,9 @@ import type { ProcessNotification } from "../../application/contracts/notificati
 import { traceConsumer } from "../observability/tracing.ts";
 
 export class SqsNotificationConsumer {
+  #stopping = false;
+  readonly #abortController = new AbortController();
+
   constructor(
     private readonly client: SQSClient,
     private readonly queueUrl: string,
@@ -12,21 +15,39 @@ export class SqsNotificationConsumer {
   ) {}
 
   async start(): Promise<void> {
-    while (true) {
+    while (!this.#stopping) {
       await this.poll();
     }
   }
 
-  async poll(): Promise<void> {
-    const { Messages = [] } = await this.client.send(
-      new ReceiveMessageCommand({
-        QueueUrl: this.queueUrl,
-        MaxNumberOfMessages: 10,
-        WaitTimeSeconds: 20,
-      }),
-    );
+  stop(): void {
+    this.#stopping = true;
+    this.#abortController.abort();
+  }
 
-    await Promise.all(Messages.map((message) => this.handle(message)));
+  async poll(): Promise<void> {
+    const messages = await this.receive();
+
+    await Promise.all(messages.map((message) => this.handle(message)));
+  }
+
+  private async receive(): Promise<Message[]> {
+    try {
+      const { Messages = [] } = await this.client.send(
+        new ReceiveMessageCommand({
+          QueueUrl: this.queueUrl,
+          MaxNumberOfMessages: 10,
+          WaitTimeSeconds: 20,
+        }),
+        { abortSignal: this.#abortController.signal },
+      );
+      return Messages;
+    } catch (error) {
+      if (this.#stopping) {
+        return [];
+      }
+      throw error;
+    }
   }
 
   private async handle(message: Message): Promise<void> {
