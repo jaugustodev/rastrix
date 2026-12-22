@@ -41,6 +41,9 @@ const sdk = new NodeSDK({
 sdk.start();
 
 process.on("SIGTERM", async () => {
-  await sdk.shutdown();
-  process.exit(0);
+  try {
+    await sdk.shutdown();
+  } finally {
+    process.exit(0);
+  }
 });
