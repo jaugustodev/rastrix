@@ -40,10 +40,6 @@ const sdk = new NodeSDK({
 
 sdk.start();
 
-process.on("SIGTERM", async () => {
-  try {
-    await sdk.shutdown();
-  } finally {
-    process.exit(0);
-  }
-});
+export async function shutdownTelemetry(): Promise<void> {
+  await sdk.shutdown();
+}

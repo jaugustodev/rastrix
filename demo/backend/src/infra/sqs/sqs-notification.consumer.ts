@@ -4,6 +4,8 @@ import type { ProcessNotification } from "../../application/contracts/notificati
 import { traceConsumer } from "../observability/tracing.ts";
 
 export class SqsNotificationConsumer {
+  #stopping = false;
+
   constructor(
     private readonly client: SQSClient,
     private readonly queueUrl: string,
@@ -12,9 +14,13 @@ export class SqsNotificationConsumer {
   ) {}
 
   async start(): Promise<void> {
-    while (true) {
+    while (!this.#stopping) {
       await this.poll();
     }
+  }
+
+  stop(): void {
+    this.#stopping = true;
   }
 
   async poll(): Promise<void> {

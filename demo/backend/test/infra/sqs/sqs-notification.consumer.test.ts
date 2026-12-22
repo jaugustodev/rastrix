@@ -91,4 +91,24 @@ describe("SqsNotificationConsumer", () => {
 
     await expect(consumer.poll()).rejects.toThrow("Could not load credentials from any providers");
   });
+
+  describe("stop", () => {
+    it("finishes the receive that was waiting and its messages, then start returns", async () => {
+      send.mockImplementation(async (command) => {
+        if (command instanceof ReceiveMessageCommand) {
+          consumer.stop();
+          return { Messages: [message("a")] };
+        }
+        return {};
+      });
+
+      await consumer.start();
+
+      expect(sentCommands(ReceiveMessageCommand)).toHaveLength(1);
+      expect(processNotification.execute).toHaveBeenCalledWith("a");
+      expect(sentCommands(DeleteMessageCommand).map((command) => command.input.ReceiptHandle)).toEqual([
+        "receipt-a",
+      ]);
+    });
+  });
 });
