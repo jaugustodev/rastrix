@@ -46,6 +46,16 @@ AS $$
   WHERE id = notification_id
 $$;
 
+CREATE OR REPLACE PROCEDURE fail_stale_notifications()
+LANGUAGE sql
+AS $$
+  UPDATE notifications
+  SET status = 'failed', failure_reason = 'Not processed in time'
+  WHERE status = 'pending'
+    AND created_at < now() - interval '10 minutes'
+    AND (claimed_at IS NULL OR claimed_at < now() - interval '30 seconds')
+$$;
+
 CREATE OR REPLACE FUNCTION list_notifications(channel_filter text, status_filter text)
 RETURNS SETOF notifications
 LANGUAGE sql STABLE

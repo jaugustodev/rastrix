@@ -2,7 +2,8 @@ name: rastrix-demo
 
 services:
   notifications-db:
-    image: postgres:19-alpine
+    build: ./db
+    command: ["postgres", "-c", "shared_preload_libraries=pg_cron", "-c", "cron.database_name=notifications"]
     environment:
       POSTGRES_USER: rastrix
       POSTGRES_PASSWORD: rastrix
@@ -12,6 +13,7 @@ services:
     volumes:
       - notifications-db-data:/var/lib/postgresql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/schedule.sql:/docker-entrypoint-initdb.d/schedule.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rastrix -d notifications"]
       interval: 5s
