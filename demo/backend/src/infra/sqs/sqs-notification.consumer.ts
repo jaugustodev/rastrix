@@ -5,7 +5,6 @@ import { traceConsumer } from "../observability/tracing.ts";
 
 export class SqsNotificationConsumer {
   #stopping = false;
-  readonly #abortController = new AbortController();
 
   constructor(
     private readonly client: SQSClient,
@@ -22,32 +21,18 @@ export class SqsNotificationConsumer {
 
   stop(): void {
     this.#stopping = true;
-    this.#abortController.abort();
   }
 
   async poll(): Promise<void> {
-    const messages = await this.receive();
+    const { Messages = [] } = await this.client.send(
+      new ReceiveMessageCommand({
+        QueueUrl: this.queueUrl,
+        MaxNumberOfMessages: 10,
+        WaitTimeSeconds: 20,
+      }),
+    );
 
-    await Promise.all(messages.map((message) => this.handle(message)));
-  }
-
-  private async receive(): Promise<Message[]> {
-    try {
-      const { Messages = [] } = await this.client.send(
-        new ReceiveMessageCommand({
-          QueueUrl: this.queueUrl,
-          MaxNumberOfMessages: 10,
-          WaitTimeSeconds: 20,
-        }),
-        { abortSignal: this.#abortController.signal },
-      );
-      return Messages;
-    } catch (error) {
-      if (this.#stopping) {
-        return [];
-      }
-      throw error;
-    }
+    await Promise.all(Messages.map((message) => this.handle(message)));
   }
 
   private async handle(message: Message): Promise<void> {

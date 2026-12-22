@@ -93,7 +93,7 @@ describe("SqsNotificationConsumer", () => {
   });
 
   describe("stop", () => {
-    it("finishes the messages it already received, then start returns", async () => {
+    it("finishes the receive that was waiting and its messages, then start returns", async () => {
       send.mockImplementation(async (command) => {
         if (command instanceof ReceiveMessageCommand) {
           consumer.stop();
@@ -109,26 +109,6 @@ describe("SqsNotificationConsumer", () => {
       expect(sentCommands(DeleteMessageCommand).map((command) => command.input.ReceiptHandle)).toEqual([
         "receipt-a",
       ]);
-    });
-
-    it("cancels a receive that is still waiting for messages, so start returns right away", async () => {
-      send.mockImplementation(
-        (_command, options: { abortSignal: AbortSignal }) =>
-          new Promise((_resolve, reject) => {
-            options.abortSignal.addEventListener("abort", () => {
-              const error = new Error("Request aborted");
-              error.name = "AbortError";
-              reject(error);
-            });
-          }),
-      );
-
-      const running = consumer.start();
-      consumer.stop();
-
-      await expect(running).resolves.toBeUndefined();
-      expect(processNotification.execute).not.toHaveBeenCalled();
-      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 });
