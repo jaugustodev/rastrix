@@ -1,6 +1,6 @@
 import { propagation, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 
-const tracer = trace.getTracer(process.env.OTEL_SERVICE_NAME ?? "rastrix-demo");
+const tracer = trace.getTracer(process.env.OTEL_SERVICE_NAME!);
 
 export async function traceConsumer(
   spanName: string,
