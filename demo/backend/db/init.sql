@@ -7,8 +7,11 @@ CREATE TABLE IF NOT EXISTS notifications (
   status         text NOT NULL,
   failure_reason text,
   created_at     timestamptz NOT NULL,
-  sent_at        timestamptz
+  sent_at        timestamptz,
+  claimed_at     timestamptz
 );
+
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
 
 CREATE OR REPLACE VIEW notification_count AS
   SELECT count(*)::int AS total
@@ -21,6 +24,18 @@ AS $$
   SELECT *
   FROM notifications
   WHERE id = notification_id
+$$;
+
+CREATE OR REPLACE FUNCTION claim_notification(notification_id text)
+RETURNS SETOF notifications
+LANGUAGE sql
+AS $$
+  UPDATE notifications
+  SET claimed_at = now()
+  WHERE id = notification_id
+    AND status = 'pending'
+    AND (claimed_at IS NULL OR claimed_at < now() - interval '30 seconds')
+  RETURNING *
 $$;
 
 CREATE OR REPLACE FUNCTION list_notifications(channel_filter text, status_filter text)

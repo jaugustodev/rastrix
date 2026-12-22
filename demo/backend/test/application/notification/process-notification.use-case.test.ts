@@ -31,6 +31,7 @@ describe("ProcessNotificationUseCase", () => {
     repository = {
       save: vi.fn().mockResolvedValue(undefined),
       findById: vi.fn().mockResolvedValue(email),
+      claim: vi.fn().mockResolvedValue(email),
       findAll: vi.fn(),
       count: vi.fn(),
     };
@@ -86,7 +87,15 @@ describe("ProcessNotificationUseCase", () => {
     expect(email.failureReason).toBe("Unknown provider error");
   });
 
+  it("claims the notification before sending it", async () => {
+    await useCase.execute(email.id);
+
+    expect(repository.claim).toHaveBeenCalledWith(email.id);
+    expect(repository.claim.mock.invocationCallOrder[0]).toBeLessThan(emailProvider.send.mock.invocationCallOrder[0]);
+  });
+
   it("throws NotificationNotFoundError when the id does not exist, and sends nothing", async () => {
+    repository.claim.mockResolvedValue(undefined);
     repository.findById.mockResolvedValue(undefined);
 
     await expect(useCase.execute("unknown-id")).rejects.toThrow(NotificationNotFoundError);
@@ -96,13 +105,28 @@ describe("ProcessNotificationUseCase", () => {
 
   it("skips a notification that was already processed, so a repeated message does not send twice", async () => {
     email.markAsSent();
+    repository.claim.mockResolvedValue(undefined);
 
     await useCase.execute(email.id);
 
     expect(emailProvider.send).not.toHaveBeenCalled();
+    expect(repository.save).not.toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith(
       { notificationId: email.id, status: "sent" },
-      "Notification already processed",
+      "Notification already processed or claimed",
+    );
+  });
+
+  it("skips a notification another worker claimed, so two workers do not send it twice", async () => {
+    repository.claim.mockResolvedValue(undefined);
+
+    await useCase.execute(email.id);
+
+    expect(emailProvider.send).not.toHaveBeenCalled();
+    expect(repository.save).not.toHaveBeenCalled();
+    expect(logger.info).toHaveBeenCalledWith(
+      { notificationId: email.id, status: "pending" },
+      "Notification already processed or claimed",
     );
   });
 
@@ -143,8 +167,8 @@ describe("ProcessNotificationUseCase", () => {
       });
     });
 
-    it("records nothing when the notification was already processed", async () => {
-      email.markAsSent();
+    it("records nothing when the notification was already processed or claimed", async () => {
+      repository.claim.mockResolvedValue(undefined);
 
       await useCase.execute(email.id);
 

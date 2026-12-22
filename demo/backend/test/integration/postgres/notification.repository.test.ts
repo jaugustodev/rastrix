@@ -94,6 +94,48 @@ describe("PostgresNotificationRepository (real Postgres)", () => {
     });
   });
 
+  describe("claim", () => {
+    it("claims a pending notification only once", async () => {
+      const email = makeEmail("2026-01-01T10:00:00.000Z");
+      await repository.save(email);
+
+      expect(fields(await repository.claim(email.id))).toEqual(fields(email));
+      expect(await repository.claim(email.id)).toBeUndefined();
+    });
+
+    it("lets only one of ten workers claim the same notification at the same time", async () => {
+      const email = makeEmail("2026-01-01T10:00:00.000Z");
+      await repository.save(email);
+
+      const results = await Promise.all(Array.from({ length: 10 }, () => repository.claim(email.id)));
+
+      expect(results.filter((result) => result !== undefined)).toHaveLength(1);
+    });
+
+    it("does not claim a notification that was already sent", async () => {
+      const sms = makeSms("2026-01-01T10:00:00.000Z");
+      sms.markAsSent();
+      await repository.save(sms);
+
+      expect(await repository.claim(sms.id)).toBeUndefined();
+    });
+
+    it("returns undefined when the id does not exist", async () => {
+      expect(await repository.claim("unknown-id")).toBeUndefined();
+    });
+
+    it("claims again when the previous claim is older than 30 seconds", async () => {
+      const email = makeEmail("2026-01-01T10:00:00.000Z");
+      await repository.save(email);
+      await repository.claim(email.id);
+      await pool.query("UPDATE notifications SET claimed_at = now() - interval '31 seconds' WHERE id = $1", [
+        email.id,
+      ]);
+
+      expect(fields(await repository.claim(email.id))).toEqual(fields(email));
+    });
+  });
+
   describe("findAll", () => {
     let email: Notification;
     let sentSms: Notification;

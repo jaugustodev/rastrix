@@ -21,6 +21,7 @@ describe("ListNotificationsUseCase", () => {
     repository = {
       save: vi.fn(),
       findById: vi.fn(),
+      claim: vi.fn(),
       findAll: vi.fn().mockResolvedValue([email, sms]),
       count: vi.fn(),
     };

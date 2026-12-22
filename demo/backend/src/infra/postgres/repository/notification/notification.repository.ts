@@ -37,6 +37,16 @@ export class PostgresNotificationRepository implements NotificationRepository {
     return row === undefined ? undefined : toNotification(row);
   }
 
+  async claim(id: string): Promise<Notification | undefined> {
+    const [row] = await this.#query<NotificationRow>(
+      "SELECT * FROM claim_notification($1)",
+      [id],
+      `Claiming notification ${id} failed`,
+    );
+
+    return row === undefined ? undefined : toNotification(row);
+  }
+
   async findAll(filters: NotificationFilters): Promise<Notification[]> {
     const rows = await this.#query<NotificationRow>(
       "SELECT * FROM list_notifications($1, $2)",

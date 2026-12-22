@@ -16,14 +16,14 @@ export class ProcessNotificationUseCase implements ProcessNotification {
   ) {}
 
   async execute(notificationId: string): Promise<void> {
-    const notification: Notification | undefined = await this.repository.findById(notificationId);
+    const notification: Notification | undefined = await this.repository.claim(notificationId);
 
     if (notification === undefined) {
-      throw new NotificationNotFoundError(notificationId);
-    }
-
-    if (notification.status !== "pending") {
-      this.logger.info({ notificationId, status: notification.status }, "Notification already processed");
+      const existing: Notification | undefined = await this.repository.findById(notificationId);
+      if (existing === undefined) {
+        throw new NotificationNotFoundError(notificationId);
+      }
+      this.logger.info({ notificationId, status: existing.status }, "Notification already processed or claimed");
       return;
     }
 
