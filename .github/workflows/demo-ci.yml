@@ -38,3 +38,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:integration
+
+  images:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo/backend
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f Dockerfile.api -t rastrix-demo-api .
+      - run: docker build -f Dockerfile.worker -t rastrix-demo-worker .
