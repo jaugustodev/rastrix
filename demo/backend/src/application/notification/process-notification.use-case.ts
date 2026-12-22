@@ -20,9 +20,11 @@ export class ProcessNotificationUseCase implements ProcessNotification {
 
     if (notification === undefined) {
       const existing: Notification | undefined = await this.repository.findById(notificationId);
+
       if (existing === undefined) {
         throw new NotificationNotFoundError(notificationId);
       }
+
       this.logger.info({ notificationId, status: existing.status }, "Notification already processed or claimed");
       return;
     }
