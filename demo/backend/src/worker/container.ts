@@ -13,11 +13,13 @@ import { SqsNotificationConsumer } from "../infra/sqs/sqs-notification.consumer.
 import type { Config } from "./config.ts";
 
 export function createContainer(config: Config) {
+  // Infra: the concrete implementations
   const pool = createPool(config.database, logger);
   const notificationRepository = new PostgresNotificationRepository(pool);
   const providerRegistry = new ChannelProviderRegistry([new EmailProvider(logger), new SmsProvider(logger)]);
   const metrics = new OtelMetrics(otelMetrics.getMeter("rastrix-demo-worker"), notificationRepository);
 
+  // Application: the use case receives the infra through their interfaces
   const processNotification = new ProcessNotificationUseCase(
     notificationRepository,
     providerRegistry,
@@ -25,6 +27,7 @@ export function createContainer(config: Config) {
     logger,
   );
 
+  // Worker: one consumer per channel receives the use case through its interface
   const sqsClient = new SQSClient();
   const consumers = CHANNELS.map(
     (channel) => new SqsNotificationConsumer(sqsClient, config.queues[channel], processNotification, logger),
