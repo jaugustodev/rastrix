@@ -3,11 +3,6 @@ import type { Logger } from "../../shared/logger.ts";
 import type { ProcessNotification } from "../../application/contracts/notification/process-notification.ts";
 import { traceConsumer } from "../observability/tracing.ts";
 
-function extractHeaders(attributes: Message["MessageAttributes"]): Record<string, string | undefined> {
-  if (!attributes) return {};
-  return Object.fromEntries(Object.entries(attributes).map(([key, value]) => [key, value.StringValue]));
-}
-
 export class SqsNotificationConsumer {
   constructor(
     private readonly client: SQSClient,
@@ -37,7 +32,7 @@ export class SqsNotificationConsumer {
   private async handle(message: Message): Promise<void> {
     await traceConsumer(
       "process notification",
-      extractHeaders(message.MessageAttributes),
+      this.extractHeaders(message.MessageAttributes),
       async () => {
         await this.processNotification.execute(message.Body ?? "");
         await this.client.send(
@@ -46,5 +41,10 @@ export class SqsNotificationConsumer {
       },
       (error) => this.logger.error({ err: error, messageId: message.MessageId }, "Message processing failed"),
     );
+  }
+
+  private extractHeaders(attributes: Message["MessageAttributes"]): Record<string, string | undefined> {
+    if (!attributes) return {};
+    return Object.fromEntries(Object.entries(attributes).map(([key, value]) => [key, value.StringValue]));
   }
 }
