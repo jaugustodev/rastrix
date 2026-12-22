@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import { createContainer } from "../../src/container.ts";
+import { createContainer } from "../../src/api/container.ts";
 
-const { app } = createContainer();
+const { app } = createContainer({ port: 0, database: { url: "" }, queues: { email: "", sms: "" } });
 
 describe("GET /openapi.json", () => {
   it("documents every notification route", async () => {
@@ -13,9 +13,9 @@ describe("GET /openapi.json", () => {
     expect(Object.keys(res.body.paths["/notifications/{id}"])).toEqual(["get"]);
   });
 
-  it("documents the 201 and 502 responses of POST /notifications", async () => {
+  it("documents the 202 response of POST /notifications", async () => {
     const res = await request(app).get("/openapi.json");
 
-    expect(Object.keys(res.body.paths["/notifications"].post.responses)).toEqual(["201", "400", "502"]);
+    expect(Object.keys(res.body.paths["/notifications"].post.responses)).toEqual(["202", "400"]);
   });
 });

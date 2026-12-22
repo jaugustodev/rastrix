@@ -43,11 +43,11 @@ In Grafana, go to **Connections → Data sources**. Mimir, Tempo and Loki are al
 
 ## Send telemetry from the demo API
 
-The demo uses OpenTelemetry auto-instrumentation (`demo/src/infra/observability/otel.ts`): HTTP/Express traces, HTTP and Node runtime metrics, and `pino` logs, all sent via OTLP to Alloy.
+The demo uses OpenTelemetry auto-instrumentation (`demo/backend/src/infra/observability/otel.ts`): HTTP/Express traces, HTTP and Node runtime metrics, and `pino` logs, all sent via OTLP to Alloy.
 
 ```bash
-cd demo
-npm run dev                 # local: sends to http://localhost:4318
+cd demo/backend
+npm run dev:api             # local: sends to http://localhost:4318
 docker compose up --build   # container: sends to http://host.docker.internal:4318
 ```
 

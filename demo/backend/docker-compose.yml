@@ -2,7 +2,8 @@ name: rastrix-demo
 
 services:
   notifications-db:
-    image: postgres:19-alpine
+    build: ./db
+    command: ["postgres", "-c", "shared_preload_libraries=pg_cron", "-c", "cron.database_name=notifications"]
     environment:
       POSTGRES_USER: rastrix
       POSTGRES_PASSWORD: rastrix
@@ -12,6 +13,7 @@ services:
     volumes:
       - notifications-db-data:/var/lib/postgresql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/schedule.sql:/docker-entrypoint-initdb.d/schedule.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rastrix -d notifications"]
       interval: 5s
@@ -20,12 +22,37 @@ services:
     restart: unless-stopped
 
   demo-api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.api
     ports:
       - "3000:3000"
+    env_file:
+      - path: .env.api
+        required: false
     environment:
       PORT: 3000
       DATABASE_URL: postgresql://rastrix:rastrix@notifications-db:5432/notifications
+      OTEL_SERVICE_NAME: rastrix-demo-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      notifications-db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+
+  demo-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    env_file:
+      - path: .env.worker
+        required: false
+    environment:
+      DATABASE_URL: postgresql://rastrix:rastrix@notifications-db:5432/notifications
+      OTEL_SERVICE_NAME: rastrix-demo-worker
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
     extra_hosts:
       - "host.docker.internal:host-gateway"

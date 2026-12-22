@@ -17,25 +17,21 @@ export const openApiDocument = {
       post: {
         summary: "Send a notification",
         description:
-          "Validates the request, sends it through the provider of the channel (simulated) and stores the result. " +
-          "Returns 201 when it was sent and 502 when the provider failed.",
+          "Validates the request, stores the notification as pending and puts it in the queue of its channel. " +
+          "A worker sends it later and stores the result, so look it up by id to see if it was sent.",
         tags: ["Notifications"],
         requestBody: {
           required: true,
           content: jsonContent("SendNotificationRequest"),
         },
         responses: {
-          "201": {
-            description: "The notification was sent.",
+          "202": {
+            description: "The notification was accepted and is pending.",
             content: jsonContent("Notification"),
           },
           "400": {
             description: "The request body is invalid.",
             content: jsonContent("ValidationErrorResponse"),
-          },
-          "502": {
-            description: "The provider failed. The notification was stored with status failed.",
-            content: jsonContent("Notification"),
           },
         },
       },
@@ -156,27 +152,16 @@ export const openApiDocument = {
         },
         required: ["channel", "recipient", "message"],
       },
-      SendPushRequest: {
-        type: "object",
-        properties: {
-          channel: { type: "string", const: "push" },
-          recipient: { type: "string", description: "Device token.", example: "device-token-abc" },
-          message: { type: "string", minLength: 1, maxLength: 1000, example: "You have a new message" },
-        },
-        required: ["channel", "recipient", "message"],
-      },
       SendNotificationRequest: {
         oneOf: [
           { $ref: "#/components/schemas/SendEmailRequest" },
           { $ref: "#/components/schemas/SendSmsRequest" },
-          { $ref: "#/components/schemas/SendPushRequest" },
         ],
         discriminator: {
           propertyName: "channel",
           mapping: {
             email: "#/components/schemas/SendEmailRequest",
             sms: "#/components/schemas/SendSmsRequest",
-            push: "#/components/schemas/SendPushRequest",
           },
         },
       },

@@ -8,9 +8,11 @@ export class GetNotificationUseCase implements GetNotification {
 
   async execute(id: string): Promise<Notification> {
     const notification: Notification | undefined = await this.repository.findById(id);
+
     if (notification === undefined) {
       throw new NotificationNotFoundError(id);
     }
+    
     return notification;
   }
 }

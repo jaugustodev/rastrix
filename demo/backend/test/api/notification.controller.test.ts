@@ -48,47 +48,23 @@ describe("NotificationController", () => {
   });
 
   describe("POST /notifications", () => {
-    it("passes the validated body to the use case and returns 201 when sent", async () => {
+    it("passes the validated body to the use case and returns 202 with the pending notification", async () => {
       const notification = makeEmailNotification();
-      notification.markAsSent();
       sendNotification.execute.mockResolvedValue(notification);
 
       const res = await request(app).post("/notifications").send(validEmail);
 
       expect(sendNotification.execute).toHaveBeenCalledWith(validEmail);
-      expect(res.status).toBe(201);
+      expect(res.status).toBe(202);
       expect(res.body).toEqual({
         id: notification.id,
         channel: "email",
         recipient: "ana@example.com",
         subject: "Welcome",
         message: "Hello!",
-        status: "sent",
-        createdAt: notification.createdAt.toISOString(),
-        sentAt: notification.sentAt?.toISOString(),
-      });
-      expect(res.body).not.toHaveProperty("failureReason");
-    });
-
-    it("returns 502 with the failure reason when the notification failed", async () => {
-      const notification = makeEmailNotification();
-      notification.markAsFailed("Provider unavailable");
-      sendNotification.execute.mockResolvedValue(notification);
-
-      const res = await request(app).post("/notifications").send(validEmail);
-
-      expect(res.status).toBe(502);
-      expect(res.body).toEqual({
-        id: notification.id,
-        channel: "email",
-        recipient: "ana@example.com",
-        subject: "Welcome",
-        message: "Hello!",
-        status: "failed",
-        failureReason: "Provider unavailable",
+        status: "pending",
         createdAt: notification.createdAt.toISOString(),
       });
-      expect(res.body).not.toHaveProperty("sentAt");
     });
 
     it("returns 400 when the email recipient is not an email", async () => {

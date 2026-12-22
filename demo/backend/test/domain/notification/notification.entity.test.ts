@@ -53,16 +53,14 @@ describe("Notification", () => {
       expect(first.id).not.toBe(second.id);
     });
 
-    it("allows sms and push without a subject", () => {
+    it("allows sms without a subject", () => {
       expect(() => Notification.create(smsInput)).not.toThrow();
-      expect(() => Notification.create({ channel: "push", recipient: "device-token", message: "Hi" })).not.toThrow();
     });
 
     it("rejects an email without a subject", () => {
       expect(() => Notification.create({ ...emailInput, subject: undefined })).toThrow(InvalidNotificationError);
       expect(() => Notification.create({ ...emailInput, subject: "   " })).toThrow("Email notifications require a subject");
       expect(() => Notification.create(smsInput)).not.toThrow();
-      expect(() => Notification.create({ channel: "push", recipient: "device-token", message: "Hi" })).not.toThrow();
     });
 
     it("rejects an email without a subject", () => {

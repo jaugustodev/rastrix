@@ -2,31 +2,34 @@
   "name": "rastrix-demo",
   "version": "0.1.0",
   "private": true,
-  "description": "Sample Node.js + TypeScript + Express API that breaks on purpose, so you can see the Rastrix agent find the root cause of incidents.",
+  "description": "Sample Node.js + TypeScript backend, an Express API and a queue worker, that breaks on purpose, so you can see the Rastrix agent find the root cause of incidents.",
   "type": "module",
-  "main": "dist/main.js",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
-    "dev:debug": "tsx watch --inspect --env-file-if-exists=.env --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/main.ts",
+    "dev:api": "tsx watch --env-file-if-exists=.env.api --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/api/main.ts",
+    "dev:api:debug": "tsx watch --inspect --env-file-if-exists=.env.api --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/api/main.ts",
+    "dev:worker": "tsx watch --env-file-if-exists=.env.worker --import ./src/infra/observability/register-hooks.ts --import ./src/infra/observability/otel.ts src/worker/main.ts",
     "build": "tsc",
-    "start": "node --env-file-if-exists=.env --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/main.js",
+    "start:api": "node --env-file-if-exists=.env.api --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/api/main.js",
+    "start:worker": "node --env-file-if-exists=.env.worker --import ./dist/infra/observability/register-hooks.js --import ./dist/infra/observability/otel.js dist/worker/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
-    "test:integration": "vitest run --project integration"
+    "test:integration": "vitest run --project integration",
+    "test:aws": "vitest run --project aws"
   },
   "author": "João Augusto",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jaugustodev/rastrix.git",
-    "directory": "demo"
+    "directory": "demo/backend"
   },
   "homepage": "https://github.com/jaugustodev/rastrix#readme",
   "bugs": {
     "url": "https://github.com/jaugustodev/rastrix/issues"
   },
   "dependencies": {
+    "@aws-sdk/client-sqs": "^3.1194.0",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/auto-instrumentations-node": "^0.83.1",
     "@opentelemetry/exporter-logs-otlp-proto": "^0.301.2",

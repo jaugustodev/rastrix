@@ -52,6 +52,39 @@ describe("PostgresNotificationRepository", () => {
     });
   });
 
+  describe("claim", () => {
+    it("calls claim_notification and returns undefined when no row was claimed", async () => {
+      expect(await repository.claim("some-id")).toBeUndefined();
+      expect(query).toHaveBeenCalledWith("SELECT * FROM claim_notification($1)", ["some-id"]);
+    });
+
+    it("turns a database failure into NotificationRepositoryError, keeping the cause", async () => {
+      const failure = new Error("connect ECONNREFUSED 127.0.0.1:5432");
+      query.mockRejectedValue(failure);
+
+      await expect(repository.claim("some-id")).rejects.toThrow(
+        new NotificationRepositoryError("Claiming notification some-id failed", { cause: failure }),
+      );
+    });
+  });
+
+  describe("release", () => {
+    it("calls release_notification with the id", async () => {
+      await repository.release("some-id");
+
+      expect(query).toHaveBeenCalledWith("CALL release_notification($1)", ["some-id"]);
+    });
+
+    it("turns a database failure into NotificationRepositoryError, keeping the cause", async () => {
+      const failure = new Error("connect ECONNREFUSED 127.0.0.1:5432");
+      query.mockRejectedValue(failure);
+
+      await expect(repository.release("some-id")).rejects.toThrow(
+        new NotificationRepositoryError("Releasing notification some-id failed", { cause: failure }),
+      );
+    });
+  });
+
   describe("findAll", () => {
     it("sends null for each filter that was not given", async () => {
       await repository.findAll({ status: "failed" });
