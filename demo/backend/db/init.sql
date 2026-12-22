@@ -38,6 +38,14 @@ AS $$
   RETURNING *
 $$;
 
+CREATE OR REPLACE PROCEDURE release_notification(notification_id text)
+LANGUAGE sql
+AS $$
+  UPDATE notifications
+  SET claimed_at = NULL
+  WHERE id = notification_id
+$$;
+
 CREATE OR REPLACE FUNCTION list_notifications(channel_filter text, status_filter text)
 RETURNS SETOF notifications
 LANGUAGE sql STABLE

@@ -32,6 +32,7 @@ describe("ProcessNotificationUseCase", () => {
       save: vi.fn().mockResolvedValue(undefined),
       findById: vi.fn().mockResolvedValue(email),
       claim: vi.fn().mockResolvedValue(email),
+      release: vi.fn().mockResolvedValue(undefined),
       findAll: vi.fn(),
       count: vi.fn(),
     };
@@ -64,27 +65,32 @@ describe("ProcessNotificationUseCase", () => {
     expect(email.sentAt).toBeInstanceOf(Date);
   });
 
-  it("saves the notification as failed when the provider throws, and logs the error", async () => {
+  it("rethrows when the provider throws, so the message stays in the queue and SQS delivers it again", async () => {
     const error = new Error("Provider unavailable");
     emailProvider.send.mockRejectedValue(error);
 
-    await useCase.execute(email.id);
+    await expect(useCase.execute(email.id)).rejects.toBe(error);
 
-    expect(repository.save).toHaveBeenCalledWith(email);
-    expect(email.status).toBe("failed");
-    expect(email.failureReason).toBe("Provider unavailable");
+    expect(email.status).toBe("pending");
+    expect(repository.save).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledWith(
       { err: error, notificationId: email.id, channel: "email" },
       "Notification send failed",
     );
   });
 
-  it("uses a generic reason when the provider throws something that is not an Error", async () => {
-    emailProvider.send.mockRejectedValue("boom");
+  it("releases the claim when the provider throws, so the next delivery can claim it again", async () => {
+    emailProvider.send.mockRejectedValue(new Error("Provider unavailable"));
 
+    await expect(useCase.execute(email.id)).rejects.toThrow("Provider unavailable");
+
+    expect(repository.release).toHaveBeenCalledWith(email.id);
+  });
+
+  it("does not release the claim when the notification is sent", async () => {
     await useCase.execute(email.id);
 
-    expect(email.failureReason).toBe("Unknown provider error");
+    expect(repository.release).not.toHaveBeenCalled();
   });
 
   it("claims the notification before sending it", async () => {
@@ -130,7 +136,7 @@ describe("ProcessNotificationUseCase", () => {
     );
   });
 
-  it("lets ProviderNotFoundError propagate and leaves the notification pending", async () => {
+  it("lets ProviderNotFoundError propagate, releases the claim and leaves the notification pending", async () => {
     registry.get.mockImplementation(() => {
       throw new ProviderNotFoundError("email");
     });
@@ -138,6 +144,7 @@ describe("ProcessNotificationUseCase", () => {
     await expect(useCase.execute(email.id)).rejects.toThrow(ProviderNotFoundError);
 
     expect(email.status).toBe("pending");
+    expect(repository.release).toHaveBeenCalledWith(email.id);
     expect(repository.save).not.toHaveBeenCalled();
   });
 
@@ -148,12 +155,16 @@ describe("ProcessNotificationUseCase", () => {
       expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", status: "sent" });
     });
 
-    it("counts failed notifications too", async () => {
+    it("counts each failed attempt as failed", async () => {
       emailProvider.send.mockRejectedValue(new Error("Provider unavailable"));
 
-      await useCase.execute(email.id);
+      await expect(useCase.execute(email.id)).rejects.toThrow("Provider unavailable");
 
       expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", status: "failed" });
+      expect(metrics.notificationProviderDuration.record).toHaveBeenCalledWith(expect.any(Number), {
+        channel: "email",
+        status: "failed",
+      });
     });
 
     it("records how long the provider took, in milliseconds", async () => {

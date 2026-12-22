@@ -13,6 +13,7 @@ describe("GetNotificationUseCase", () => {
       save: vi.fn(),
       findById: vi.fn().mockResolvedValue(undefined),
       claim: vi.fn(),
+      release: vi.fn(),
       findAll: vi.fn(),
       count: vi.fn(),
     };

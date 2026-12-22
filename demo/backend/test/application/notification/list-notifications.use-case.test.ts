@@ -22,6 +22,7 @@ describe("ListNotificationsUseCase", () => {
       save: vi.fn(),
       findById: vi.fn(),
       claim: vi.fn(),
+      release: vi.fn(),
       findAll: vi.fn().mockResolvedValue([email, sms]),
       count: vi.fn(),
     };

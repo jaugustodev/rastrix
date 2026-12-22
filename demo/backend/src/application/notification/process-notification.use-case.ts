@@ -1,5 +1,5 @@
 import { NotificationNotFoundError } from "../../domain/notification/notification.errors.ts";
-import type { Notification } from "../../domain/notification/notification.entity.ts";
+import type { Channel, Notification, NotificationStatus } from "../../domain/notification/notification.entity.ts";
 import type { NotificationRepository } from "../contracts/notification/notification-repository.ts";
 import type { Logger } from "../../shared/logger.ts";
 import type { Metrics } from "../../shared/metrics.ts";
@@ -27,24 +27,29 @@ export class ProcessNotificationUseCase implements ProcessNotification {
       return;
     }
 
-    const provider: NotificationProvider = this.providers.get(notification.channel);
     const startedAt = performance.now();
 
     try {
+      const provider: NotificationProvider = this.providers.get(notification.channel);
       await provider.send(notification);
-      notification.markAsSent();
     } catch (error) {
-      notification.markAsFailed(error instanceof Error ? error.message : "Unknown provider error");
+      this.#recordMetrics(notification.channel, "failed", startedAt);
       this.logger.error(
         { err: error, notificationId: notification.id, channel: notification.channel },
         "Notification send failed",
       );
+      await this.repository.release(notification.id);
+      throw error;
     }
 
-    const labels = { channel: notification.channel, status: notification.status };
+    notification.markAsSent();
+    this.#recordMetrics(notification.channel, notification.status, startedAt);
+    await this.repository.save(notification);
+  }
+
+  #recordMetrics(channel: Channel, status: NotificationStatus, startedAt: number): void {
+    const labels = { channel, status };
     this.metrics.notificationProviderDuration.record(performance.now() - startedAt, labels);
     this.metrics.notificationsProcessed.add(1, labels);
-
-    await this.repository.save(notification);
   }
 }

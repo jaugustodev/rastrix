@@ -136,6 +136,22 @@ describe("PostgresNotificationRepository (real Postgres)", () => {
     });
   });
 
+  describe("release", () => {
+    it("lets the notification be claimed again right away", async () => {
+      const email = makeEmail("2026-01-01T10:00:00.000Z");
+      await repository.save(email);
+      await repository.claim(email.id);
+
+      await repository.release(email.id);
+
+      expect(fields(await repository.claim(email.id))).toEqual(fields(email));
+    });
+
+    it("does nothing when the id does not exist", async () => {
+      await expect(repository.release("unknown-id")).resolves.toBeUndefined();
+    });
+  });
+
   describe("findAll", () => {
     let email: Notification;
     let sentSms: Notification;
