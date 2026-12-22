@@ -7,6 +7,10 @@ import { openApiDocument } from "./docs/openapi.ts";
 export function createRouter(notificationController: NotificationController): Router {
   const router = Router();
 
+  router.get("/health", (_req: Request, res: Response) => {
+    res.json({ status: "ok" });
+  });
+
   router.post("/notifications", notificationController.send);
   router.get("/notifications", notificationController.list);
   router.get("/notifications/:id", notificationController.getById);
