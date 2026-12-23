@@ -15,7 +15,8 @@
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
     "test:integration": "vitest run --project integration",
-    "test:aws": "vitest run --project aws"
+    "test:aws": "vitest run --project aws",
+    "test:coverage": "vitest run --project unit --project integration --coverage"
   },
   "author": "João Augusto",
   "license": "MIT",
@@ -57,6 +58,7 @@
     "@types/pg": "^8.23.1",
     "@types/sanitize-html": "^2.16.2",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
