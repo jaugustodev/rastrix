@@ -19,19 +19,13 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["test/**/*.test.ts"],
-          exclude: ["test/integration/**", "test/aws/**"],
+          exclude: ["test/integration/**"],
         },
       },
       {
         test: {
           name: "integration",
           include: ["test/integration/**/*.test.ts"],
-        },
-      },
-      {
-        test: {
-          name: "aws",
-          include: ["test/aws/**/*.test.ts"],
         },
       },
     ],

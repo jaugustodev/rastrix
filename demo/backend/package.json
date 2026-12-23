@@ -15,7 +15,6 @@
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
     "test:integration": "vitest run --project integration",
-    "test:aws": "vitest run --project aws",
     "test:coverage": "vitest run --project unit --project integration --coverage"
   },
   "author": "João Augusto",
