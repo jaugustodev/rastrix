@@ -23,6 +23,7 @@ function fields(notification: Notification | undefined) {
         recipient: notification.recipient,
         subject: notification.subject,
         message: notification.message,
+        html: notification.html,
         status: notification.status,
         failureReason: notification.failureReason,
         createdAt: notification.createdAt,
@@ -41,7 +42,7 @@ describe("PostgresNotificationRepository (real Postgres)", () => {
 
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    await pool.query("TRUNCATE notifications");
+    await pool.query("TRUNCATE notifications CASCADE");
   });
 
   afterEach(() => {
@@ -203,5 +204,20 @@ describe("PostgresNotificationRepository (real Postgres)", () => {
 
       expect(await repository.count()).toBe(2);
     });
+  });
+
+  it("saves and reads back the html of an email", async () => {
+    vi.setSystemTime(new Date("2026-01-01T10:00:00.000Z"));
+    const email = Notification.create({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+      html: "<p>Hello!</p>",
+    });
+
+    await repository.save(email);
+
+    expect((await repository.findById(email.id))?.html).toBe("<p>Hello!</p>");
   });
 });

@@ -13,13 +13,14 @@ export class PostgresNotificationRepository implements NotificationRepository {
 
   async save(notification: Notification): Promise<void> {
     await this.#query(
-      "CALL save_notification($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+      "CALL save_notification($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
       [
         notification.id,
         notification.channel,
         notification.recipient,
         notification.subject ?? null,
         notification.message,
+        notification.html ?? null,
         notification.status,
         notification.failureReason ?? null,
         notification.createdAt,

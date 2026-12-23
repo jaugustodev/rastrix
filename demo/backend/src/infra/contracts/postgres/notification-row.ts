@@ -6,6 +6,7 @@ export interface NotificationRow {
   recipient: string;
   subject: string | null;
   message: string;
+  html: string | null;
   status: NotificationStatus;
   failure_reason: string | null;
   created_at: Date;

@@ -8,6 +8,7 @@ const failedSmsRow: NotificationRow = {
   recipient: "+5511999999999",
   subject: null,
   message: "Your code is 1234",
+  html: null,
   status: "failed",
   failure_reason: "SMS provider timed out",
   created_at: new Date("2026-01-01T10:00:00.000Z"),
@@ -31,21 +32,24 @@ describe("toNotification", () => {
     const notification = toNotification({ ...failedSmsRow, status: "pending", failure_reason: null });
 
     expect(notification.subject).toBeUndefined();
+    expect(notification.html).toBeUndefined();
     expect(notification.failureReason).toBeUndefined();
     expect(notification.sentAt).toBeUndefined();
   });
 
-  it("keeps the subject and the send date when they exist", () => {
+  it("keeps the subject, the html and the send date when they exist", () => {
     const notification = toNotification({
       ...failedSmsRow,
       channel: "email",
       subject: "Welcome",
+      html: "<p>Welcome</p>",
       status: "sent",
       failure_reason: null,
       sent_at: new Date("2026-01-01T10:00:02.000Z"),
     });
 
     expect(notification.subject).toBe("Welcome");
+    expect(notification.html).toBe("<p>Welcome</p>");
     expect(notification.sentAt).toEqual(new Date("2026-01-01T10:00:02.000Z"));
   });
 });
