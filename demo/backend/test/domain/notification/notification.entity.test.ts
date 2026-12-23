@@ -75,6 +75,26 @@ describe("Notification", () => {
     it("rejects an empty message", () => {
       expect(() => Notification.create({ ...smsInput, message: "  " })).toThrow("Message is required");
     });
+
+    it("keeps the html of an email", () => {
+      expect(Notification.create({ ...emailInput, html: "<p>Hello, Ana!</p>" }).html).toBe("<p>Hello, Ana!</p>");
+    });
+
+    it("has no html when none is given", () => {
+      expect(Notification.create(emailInput).html).toBeUndefined();
+    });
+
+    it("rejects html in an sms", () => {
+      expect(() => Notification.create({ ...smsInput, html: "<p>Hi</p>" })).toThrow(
+        new InvalidNotificationError("Only email notifications can have html"),
+      );
+    });
+
+    it("rejects an empty html", () => {
+      expect(() => Notification.create({ ...emailInput, html: "   " })).toThrow(
+        new InvalidNotificationError("Html must not be empty"),
+      );
+    });
   });
 
   describe("restore", () => {
@@ -84,6 +104,7 @@ describe("Notification", () => {
       recipient: "+5511999999999",
       subject: undefined,
       message: "Your code is 1234",
+      html: undefined,
       status: "sent",
       failureReason: undefined,
       createdAt: new Date("2025-12-31T09:00:00.000Z"),
