@@ -9,6 +9,7 @@ export const sendNotificationSchema = z.discriminatedUnion("channel", [
     recipient: z.email(),
     subject: z.string().trim().min(1).max(200),
     message,
+    html: z.string().trim().min(1).max(100_000).optional(),
   }),
   z.object({
     channel: z.literal("sms"),

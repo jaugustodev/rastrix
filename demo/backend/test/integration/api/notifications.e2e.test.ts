@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterAll, vi, type Mock } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
 import type { Pool } from "pg";
@@ -26,7 +26,7 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
   beforeEach(async () => {
     vi.resetAllMocks();
     queue.enqueue.mockResolvedValue(undefined);
-    await pool.query("TRUNCATE notifications");
+    await pool.query("TRUNCATE notifications CASCADE");
   });
 
   afterAll(async () => {
@@ -84,5 +84,33 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
     const res = await request(app).get("/notifications/unknown-id");
 
     expect(res.status).toBe(404);
+  });
+
+  it("accepts an email with html and stores the sanitized html", async () => {
+    const created = await request(app).post("/notifications").send({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+      html: "<p>Hello!</p><script>steal()</script>",
+    });
+
+    expect(created.status).toBe(202);
+    expect(created.body.html).toBe("<p>Hello!</p>");
+    expect((await request(app).get(`/notifications/${created.body.id}`)).body.html).toBe("<p>Hello!</p>");
+  });
+
+  it("rejects an email whose html has nothing safe in it", async () => {
+    const created = await request(app).post("/notifications").send({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+      html: "<script>steal()</script>",
+    });
+
+    expect(created.status).toBe(400);
+    expect(created.body.error).toBe("Html must not be empty");
+    expect(queue.enqueue).not.toHaveBeenCalled();
   });
 });

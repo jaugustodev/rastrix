@@ -156,6 +156,13 @@ export const openApiDocument = {
           recipient: { type: "string", format: "email", example: "ana@example.com" },
           subject: { type: "string", minLength: 1, maxLength: 200, example: "Welcome" },
           message: { type: "string", minLength: 1, maxLength: 1000, example: "Hello!" },
+          html: {
+            type: "string",
+            minLength: 1,
+            maxLength: 100000,
+            description: "Optional HTML version of the email. It is sanitized before it is saved; message is the plain text version.",
+            example: "<p>Hello!</p>",
+          },
         },
         required: ["channel", "recipient", "subject", "message"],
       },
@@ -193,6 +200,7 @@ export const openApiDocument = {
           recipient: { type: "string", example: "ana@example.com" },
           subject: { type: "string", description: "Only for email.", example: "Welcome" },
           message: { type: "string", example: "Hello!" },
+          html: { type: "string", description: "Only for email, already sanitized.", example: "<p>Hello!</p>" },
           status: { $ref: "#/components/schemas/NotificationStatus" },
           failureReason: {
             type: "string",

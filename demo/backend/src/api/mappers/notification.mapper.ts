@@ -8,6 +8,7 @@ export function toNotificationResponse(notification: Notification): Notification
     recipient: notification.recipient,
     subject: notification.subject,
     message: notification.message,
+    html: notification.html,
     status: notification.status,
     failureReason: notification.failureReason,
     createdAt: notification.createdAt.toISOString(),
