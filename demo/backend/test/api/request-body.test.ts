@@ -15,10 +15,10 @@ describe("request body", () => {
     expect(res.body.error).toEqual(expect.any(String));
   });
 
-  it("returns 413 when the body is larger than 1 MB", async () => {
+  it("returns 413 when the body is larger than 40 MB", async () => {
     const res = await request(app)
       .post("/notifications")
-      .send({ channel: "email", recipient: "ana@example.com", subject: "Welcome", message: "Hello!", html: "a".repeat(1_100_000) });
+      .send({ channel: "email", recipient: "ana@example.com", subject: "Welcome", message: "Hello!", html: "a".repeat(42_000_000) });
 
     expect(res.status).toBe(413);
     expect(res.body).toEqual({ error: "request entity too large" });

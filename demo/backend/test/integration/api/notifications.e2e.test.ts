@@ -114,9 +114,9 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
     expect(queue.enqueue).not.toHaveBeenCalled();
   });
 
-  it("accepts an html at the 100 thousand character limit, even with quotes and accents that make the body larger", async () => {
+  it("accepts an html at the 28 MB limit, with quotes and accents that take more than one byte", async () => {
     const block = '<p style="color:#0f172a">Olá, Ana! Seu pedido está a caminho.</p>';
-    const html = block.repeat(Math.floor(100_000 / block.length));
+    const html = block.repeat(Math.floor(28_000_000 / Buffer.byteLength(block)));
 
     const created = await request(app).post("/notifications").send({
       channel: "email",
@@ -126,21 +126,22 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
       html,
     });
 
-    expect(Buffer.byteLength(JSON.stringify({ html }))).toBeGreaterThan(100 * 1024);
+    expect(Buffer.byteLength(html)).toBeGreaterThan(27_900_000);
     expect(created.status).toBe(202);
     expect((await request(app).get(`/notifications/${created.body.id}`)).body.html).toBe(created.body.html);
-  });
+  }, 30_000);
 
-  it("returns 400 for an html over 100 thousand characters", async () => {
+  it("returns 400 for an html over 28 MB", async () => {
     const res = await request(app).post("/notifications").send({
       channel: "email",
       recipient: "ana@example.com",
       subject: "Welcome",
       message: "Hello!",
-      html: "a".repeat(100_001),
+      html: "á".repeat(14_000_001),
     });
 
     expect(res.status).toBe(400);
+    expect(res.body.details.fieldErrors.html).toEqual(["Html must be at most 28 MB"]);
     expect(queue.enqueue).not.toHaveBeenCalled();
   });
 });

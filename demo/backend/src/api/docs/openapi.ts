@@ -159,8 +159,7 @@ export const openApiDocument = {
           html: {
             type: "string",
             minLength: 1,
-            maxLength: 100000,
-            description: "Optional HTML version of the email. It is sanitized before it is saved; message is the plain text version.",
+            description: "Optional HTML version of the email, at most 28 MB in UTF-8 so the message fits the 40 MB SES limit. It is sanitized before it is saved; message is the plain text version.",
             example: "<p>Hello!</p>",
           },
         },

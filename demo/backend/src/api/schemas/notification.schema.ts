@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CHANNELS, NOTIFICATION_STATUSES } from "../../domain/notification/notification.entity.ts";
 
 const message = z.string().trim().min(1).max(1000);
+const HTML_MAX_BYTES = 28_000_000;
 
 export const sendNotificationSchema = z.discriminatedUnion("channel", [
   z.object({
@@ -9,7 +10,12 @@ export const sendNotificationSchema = z.discriminatedUnion("channel", [
     recipient: z.email(),
     subject: z.string().trim().min(1).max(200),
     message,
-    html: z.string().trim().min(1).max(100_000).optional(),
+    html: z
+      .string()
+      .trim()
+      .min(1)
+      .refine((html) => Buffer.byteLength(html) <= HTML_MAX_BYTES, { error: "Html must be at most 28 MB" })
+      .optional(),
   }),
   z.object({
     channel: z.literal("sms"),
