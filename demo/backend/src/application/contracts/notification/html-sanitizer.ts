@@ -1,3 +1,3 @@
 export interface HtmlSanitizer {
-  sanitize(html: string): string;
+  sanitize(html: string): Promise<string>;
 }

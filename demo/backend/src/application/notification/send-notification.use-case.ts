@@ -15,7 +15,7 @@ export class SendNotificationUseCase implements SendNotification {
   ) {}
 
   async execute(input: CreateNotificationInput): Promise<Notification> {
-    const html = input.html === undefined ? undefined : this.sanitizer.sanitize(input.html);
+    const html = input.html === undefined ? undefined : await this.sanitizer.sanitize(input.html);
     const notification: Notification = Notification.create({ ...input, html });
     await this.repository.save(notification);
 

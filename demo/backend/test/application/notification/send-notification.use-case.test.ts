@@ -31,7 +31,7 @@ describe("SendNotificationUseCase", () => {
     };
     queue = { enqueue: vi.fn<NotificationQueue["enqueue"]>().mockResolvedValue(undefined) };
     logger = { info: vi.fn<Logger["info"]>(), error: vi.fn<Logger["error"]>() };
-    sanitizer = { sanitize: vi.fn<HtmlSanitizer["sanitize"]>((html) => html.replace("<script>", "")) };
+    sanitizer = { sanitize: vi.fn<HtmlSanitizer["sanitize"]>(async (html) => html.replace("<script>", "")) };
     useCase = new SendNotificationUseCase(repository, queue, sanitizer, logger);
   });
 
@@ -108,7 +108,7 @@ describe("SendNotificationUseCase", () => {
   });
 
   it("rejects the notification when nothing is left after sanitizing", async () => {
-    sanitizer.sanitize.mockReturnValue("");
+    sanitizer.sanitize.mockResolvedValue("");
 
     await expect(useCase.execute({ ...emailInput, html: "<script>steal()</script>" })).rejects.toThrow(
       new InvalidNotificationError("Html must not be empty"),
