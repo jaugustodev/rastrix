@@ -154,23 +154,33 @@ describe("ProcessNotificationUseCase", () => {
     it("counts a sent notification as sent", async () => {
       await useCase.execute(email.id, 1);
 
-      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", status: "sent" });
+      expect(metrics.notificationsProcessed.add).toHaveBeenCalledOnce();
+      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", result: "sent" });
     });
 
-    it("counts any other outcome as failed", async () => {
+    it("counts a failed send as retry when the strategy asks for another attempt", async () => {
       emailProvider.send.mockResolvedValue({ outcome: "throttled", provider: "ses" });
+      strategies.throttled.handle.mockResolvedValue({ retryAfterSeconds: 30 });
 
       await useCase.execute(email.id, 1);
 
-      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", status: "failed" });
+      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", result: "retry" });
     });
 
-    it("counts a provider that throws as failed", async () => {
+    it("counts a failed send as gave_up when the strategy stops trying", async () => {
+      emailProvider.send.mockResolvedValue({ outcome: "invalid_request", provider: "ses" });
+
+      await useCase.execute(email.id, 1);
+
+      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", result: "gave_up" });
+    });
+
+    it("counts a provider that throws as error", async () => {
       emailProvider.send.mockRejectedValue(new Error("Provider unavailable"));
 
       await expect(useCase.execute(email.id, 1)).rejects.toThrow();
 
-      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", status: "failed" });
+      expect(metrics.notificationsProcessed.add).toHaveBeenCalledWith(1, { channel: "email", result: "error" });
     });
 
     it("records how long the provider took, in milliseconds", async () => {
@@ -179,6 +189,15 @@ describe("ProcessNotificationUseCase", () => {
       await useCase.execute(email.id, 1);
 
       expect(metrics.notificationProviderDuration.record).toHaveBeenCalledWith(250, { channel: "email", status: "sent" });
+    });
+
+    it("records the provider duration as failed when the send did not go through", async () => {
+      vi.spyOn(performance, "now").mockReturnValueOnce(1000).mockReturnValueOnce(1100);
+      emailProvider.send.mockResolvedValue({ outcome: "throttled", provider: "ses" });
+
+      await useCase.execute(email.id, 1);
+
+      expect(metrics.notificationProviderDuration.record).toHaveBeenCalledWith(100, { channel: "email", status: "failed" });
     });
 
     it("records nothing when the notification was already processed or claimed", async () => {
