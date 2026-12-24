@@ -128,7 +128,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Notifications by channel and status",
+      "title": "Notifications by channel and result",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -148,15 +148,15 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (channel, status) (rate(notifications_processed_total{job=\"rastrix-demo-worker\"}[5m]))",
-          "legendFormat": "{{channel}} {{status}}"
+          "expr": "sum by (channel, result) (rate(notifications_processed_total{job=\"rastrix-demo-worker\"}[5m]))",
+          "legendFormat": "{{channel}} {{result}}"
         }
       ]
     },
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Notification failure rate by channel",
+      "title": "Notification give-up rate by channel",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -178,7 +178,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\", status=\"failed\"}[5m])) or sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\"}[5m])) * 0) / sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\"}[5m]))",
+          "expr": "(sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\", result=\"gave_up\"}[5m])) or sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\", result=~\"sent|gave_up\"}[5m])) * 0) / sum by (channel) (rate(notifications_processed_total{job=\"rastrix-demo-worker\", result=~\"sent|gave_up\"}[5m]))",
           "legendFormat": "{{channel}}"
         }
       ]
