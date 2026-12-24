@@ -1,6 +1,8 @@
 import type { Pool, QueryResultRow } from "pg";
-import type { NotificationFilters } from "../../../../application/contracts/notification/notification-filters.ts";
-import type { NotificationRepository } from "../../../../application/contracts/notification/notification-repository.ts";
+import type {
+  NotificationFilters,
+  NotificationRepository,
+} from "../../../../application/contracts/notification/notification-repository.ts";
 import type { Notification } from "../../../../domain/notification/notification.entity.ts";
 import { NotificationRepositoryError } from "../../../../domain/notification/notification.errors.ts";
 import type { NotificationRow } from "../../../contracts/postgres/notification-row.ts";
@@ -11,13 +13,14 @@ export class PostgresNotificationRepository implements NotificationRepository {
 
   async save(notification: Notification): Promise<void> {
     await this.#query(
-      "CALL save_notification($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+      "CALL save_notification($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
       [
         notification.id,
         notification.channel,
         notification.recipient,
         notification.subject ?? null,
         notification.message,
+        notification.html ?? null,
         notification.status,
         notification.failureReason ?? null,
         notification.createdAt,

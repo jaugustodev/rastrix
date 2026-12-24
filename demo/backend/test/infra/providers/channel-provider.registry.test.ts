@@ -4,8 +4,8 @@ import type { NotificationProvider } from "../../../src/application/contracts/no
 import type { NotificationProviderRegistry } from "../../../src/application/contracts/notification/notification-provider-registry.ts";
 import { ChannelProviderRegistry } from "../../../src/infra/providers/channel-provider.registry.ts";
 
-const emailProvider: NotificationProvider = { channel: "email", send: async () => {} };
-const smsProvider: NotificationProvider = { channel: "sms", send: async () => {} };
+const emailProvider: NotificationProvider = { channel: "email", send: async () => ({ outcome: "sent", provider: "fake-email" }) };
+const smsProvider: NotificationProvider = { channel: "sms", send: async () => ({ outcome: "sent", provider: "fake-sms" }) };
 
 describe("ChannelProviderRegistry", () => {
   it("returns the provider registered for the channel", () => {
@@ -23,7 +23,10 @@ describe("ChannelProviderRegistry", () => {
   });
 
   it("rejects two providers for the same channel", () => {
-    const anotherEmailProvider: NotificationProvider = { channel: "email", send: async () => {} };
+    const anotherEmailProvider: NotificationProvider = {
+      channel: "email",
+      send: async () => ({ outcome: "sent", provider: "another-email" }),
+    };
 
     expect(() => new ChannelProviderRegistry([emailProvider, anotherEmailProvider])).toThrow(
       'Duplicate provider for channel "email"',

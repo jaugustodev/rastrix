@@ -23,6 +23,8 @@ describe("main", () => {
     vi.stubEnv("DATABASE_URL", "postgresql://rastrix:rastrix@localhost:5432/notifications");
     vi.stubEnv("EMAIL_QUEUE_URL", "https://sqs.us-east-1.amazonaws.com/123456789012/rastrix-demo-email");
     vi.stubEnv("SMS_QUEUE_URL", "https://sqs.us-east-1.amazonaws.com/123456789012/rastrix-demo-sms");
+    vi.stubEnv("SES_FROM_ADDRESS", "you@example.com");
+    vi.stubEnv("MAX_ATTEMPTS", "5");
   });
 
   afterEach(() => {
@@ -38,6 +40,8 @@ describe("main", () => {
         email: "https://sqs.us-east-1.amazonaws.com/123456789012/rastrix-demo-email",
         sms: "https://sqs.us-east-1.amazonaws.com/123456789012/rastrix-demo-sms",
       },
+      emailFrom: "you@example.com",
+      maxAttempts: 5,
     });
     expect(start).toHaveBeenCalledTimes(2);
     expect(info).toHaveBeenCalledWith("Worker is reading the notification queues");
@@ -69,6 +73,24 @@ describe("main", () => {
 
     await expect(import("../../src/worker/main.ts")).rejects.toThrow(
       "EMAIL_QUEUE_URL and SMS_QUEUE_URL must be set. Copy .env.worker.example to .env.worker.",
+    );
+    expect(createContainer).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, "zero", "0", "2.5"])("does not start when MAX_ATTEMPTS is %s", async (value) => {
+    vi.stubEnv("MAX_ATTEMPTS", value);
+
+    await expect(import("../../src/worker/main.ts")).rejects.toThrow(
+      "MAX_ATTEMPTS must be a positive integer. Copy .env.worker.example to .env.worker.",
+    );
+    expect(createContainer).not.toHaveBeenCalled();
+  });
+
+  it("does not start when SES_FROM_ADDRESS is not set", async () => {
+    vi.stubEnv("SES_FROM_ADDRESS", undefined);
+
+    await expect(import("../../src/worker/main.ts")).rejects.toThrow(
+      "SES_FROM_ADDRESS is not set. Copy .env.worker.example to .env.worker.",
     );
     expect(createContainer).not.toHaveBeenCalled();
   });

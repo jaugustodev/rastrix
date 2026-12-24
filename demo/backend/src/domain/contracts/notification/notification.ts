@@ -5,6 +5,7 @@ export interface CreateNotificationInput {
   recipient: string;
   subject?: string | undefined;
   message: string;
+  html?: string | undefined;
 }
 
 export interface RestoreNotificationInput {
@@ -13,6 +14,7 @@ export interface RestoreNotificationInput {
   recipient: string;
   subject: string | undefined;
   message: string;
+  html: string | undefined;
   status: NotificationStatus;
   failureReason: string | undefined;
   createdAt: Date;

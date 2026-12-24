@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterAll, vi, type Mock } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
 import type { Pool } from "pg";
@@ -26,7 +26,7 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
   beforeEach(async () => {
     vi.resetAllMocks();
     queue.enqueue.mockResolvedValue(undefined);
-    await pool.query("TRUNCATE notifications");
+    await pool.query("TRUNCATE notifications CASCADE");
   });
 
   afterAll(async () => {
@@ -84,5 +84,64 @@ describe("Notifications API (wired by the container, real Postgres)", () => {
     const res = await request(app).get("/notifications/unknown-id");
 
     expect(res.status).toBe(404);
+  });
+
+  it("accepts an email with html and stores the sanitized html", async () => {
+    const created = await request(app).post("/notifications").send({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+      html: "<p>Hello!</p><script>steal()</script>",
+    });
+
+    expect(created.status).toBe(202);
+    expect(created.body.html).toBe("<p>Hello!</p>");
+    expect((await request(app).get(`/notifications/${created.body.id}`)).body.html).toBe("<p>Hello!</p>");
+  });
+
+  it("rejects an email whose html has nothing safe in it", async () => {
+    const created = await request(app).post("/notifications").send({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+      html: "<script>steal()</script>",
+    });
+
+    expect(created.status).toBe(400);
+    expect(created.body.error).toBe("Html must not be empty");
+    expect(queue.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("accepts an html at the 28 MB limit, with quotes and accents that take more than one byte", async () => {
+    const block = '<p style="color:#0f172a">Olá, Ana! Seu pedido está a caminho.</p>';
+    const html = block.repeat(Math.floor(28_000_000 / Buffer.byteLength(block)));
+
+    const created = await request(app).post("/notifications").send({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+      html,
+    });
+
+    expect(Buffer.byteLength(html)).toBeGreaterThan(27_900_000);
+    expect(created.status).toBe(202);
+    expect((await request(app).get(`/notifications/${created.body.id}`)).body.html).toBe(created.body.html);
+  }, 30_000);
+
+  it("returns 400 for an html over 28 MB", async () => {
+    const res = await request(app).post("/notifications").send({
+      channel: "email",
+      recipient: "ana@example.com",
+      subject: "Welcome",
+      message: "Hello!",
+      html: "á".repeat(14_000_001),
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.details.fieldErrors.html).toEqual(["Html must be at most 28 MB"]);
+    expect(queue.enqueue).not.toHaveBeenCalled();
   });
 });

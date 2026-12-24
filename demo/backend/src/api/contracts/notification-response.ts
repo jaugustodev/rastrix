@@ -6,6 +6,7 @@ export interface NotificationResponse {
   recipient: string;
   subject: string | undefined;
   message: string;
+  html: string | undefined;
   status: NotificationStatus;
   failureReason: string | undefined;
   createdAt: string;

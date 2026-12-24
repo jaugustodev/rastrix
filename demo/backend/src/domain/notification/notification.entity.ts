@@ -14,6 +14,7 @@ export class Notification {
   readonly recipient: string;
   readonly subject: string | undefined;
   readonly message: string;
+  readonly html: string | undefined;
   readonly createdAt: Date;
 
   #status: NotificationStatus;
@@ -26,6 +27,7 @@ export class Notification {
     this.recipient = input.recipient;
     this.subject = input.subject;
     this.message = input.message;
+    this.html = input.html;
     this.createdAt = input.createdAt;
     this.#status = input.status;
     this.#sentAt = input.sentAt;
@@ -42,6 +44,12 @@ export class Notification {
     if (input.channel === "email" && (input.subject === undefined || input.subject.trim() === "")) {
       throw new InvalidNotificationError("Email notifications require a subject");
     }
+    if (input.html !== undefined && input.channel !== "email") {
+      throw new InvalidNotificationError("Only email notifications can have html");
+    }
+    if (input.html !== undefined && input.html.trim() === "") {
+      throw new InvalidNotificationError("Html must not be empty");
+    }
 
     return new Notification({
       id: randomUUID(),
@@ -49,6 +57,7 @@ export class Notification {
       recipient: input.recipient,
       subject: input.subject,
       message: input.message,
+      html: input.html,
       status: "pending",
       failureReason: undefined,
       createdAt: new Date(),

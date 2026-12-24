@@ -8,6 +8,7 @@ export function toNotification(row: NotificationRow): Notification {
     recipient: row.recipient,
     subject: row.subject ?? undefined,
     message: row.message,
+    html: row.html ?? undefined,
     status: row.status,
     failureReason: row.failure_reason ?? undefined,
     createdAt: row.created_at,

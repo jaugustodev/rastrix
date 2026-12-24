@@ -21,15 +21,41 @@ describe("PostgresNotificationRepository", () => {
 
       await repository.save(sms);
 
-      expect(query).toHaveBeenCalledWith("CALL save_notification($1, $2, $3, $4, $5, $6, $7, $8, $9)", [
+      expect(query).toHaveBeenCalledWith("CALL save_notification($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)", [
         sms.id,
         "sms",
         "+5511999999999",
         null,
         "Your code is 1234",
+        null,
         "pending",
         null,
         sms.createdAt,
+        null,
+      ]);
+    });
+
+    it("sends the subject and the html of an email", async () => {
+      const email = Notification.create({
+        channel: "email",
+        recipient: "ana@example.com",
+        subject: "Welcome",
+        message: "Hello!",
+        html: "<p>Hello!</p>",
+      });
+
+      await repository.save(email);
+
+      expect(query.mock.calls[0]?.[1]).toEqual([
+        email.id,
+        "email",
+        "ana@example.com",
+        "Welcome",
+        "Hello!",
+        "<p>Hello!</p>",
+        "pending",
+        null,
+        email.createdAt,
         null,
       ]);
     });
@@ -108,6 +134,10 @@ describe("PostgresNotificationRepository", () => {
 
       expect(await repository.count()).toBe(3);
       expect(query).toHaveBeenCalledWith("SELECT total FROM notification_count", []);
+    });
+
+    it("returns 0 when the database returns no row", async () => {
+      expect(await repository.count()).toBe(0);
     });
   });
 });

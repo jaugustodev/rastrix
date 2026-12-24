@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock, type Mocked } from "vitest";
 import { InvalidNotificationError, NotificationRepositoryError } from "../../../src/domain/notification/notification.errors.ts";
 import type { Logger } from "../../../src/shared/logger.ts";
+import type { HtmlSanitizer } from "../../../src/application/contracts/notification/html-sanitizer.ts";
 import type { NotificationQueue } from "../../../src/application/contracts/notification/notification-queue.ts";
 import type { NotificationRepository } from "../../../src/application/contracts/notification/notification-repository.ts";
 import { SendNotificationUseCase } from "../../../src/application/notification/send-notification.use-case.ts";
@@ -8,6 +9,7 @@ import { SendNotificationUseCase } from "../../../src/application/notification/s
 describe("SendNotificationUseCase", () => {
   let repository: Mocked<NotificationRepository>;
   let queue: { enqueue: Mock<NotificationQueue["enqueue"]> };
+  let sanitizer: { sanitize: Mock<HtmlSanitizer["sanitize"]> };
   let logger: { info: Mock<Logger["info"]>; error: Mock<Logger["error"]> };
   let useCase: SendNotificationUseCase;
 
@@ -29,7 +31,8 @@ describe("SendNotificationUseCase", () => {
     };
     queue = { enqueue: vi.fn<NotificationQueue["enqueue"]>().mockResolvedValue(undefined) };
     logger = { info: vi.fn<Logger["info"]>(), error: vi.fn<Logger["error"]>() };
-    useCase = new SendNotificationUseCase(repository, queue, logger);
+    sanitizer = { sanitize: vi.fn<HtmlSanitizer["sanitize"]>(async (html) => html.replace("<script>", "")) };
+    useCase = new SendNotificationUseCase(repository, queue, sanitizer, logger);
   });
 
   it("returns a pending notification with the given data", async () => {
@@ -88,5 +91,28 @@ describe("SendNotificationUseCase", () => {
     await expect(useCase.execute(emailInput)).rejects.toThrow(NotificationRepositoryError);
 
     expect(queue.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("keeps the sanitized html, not the html it received", async () => {
+    const notification = await useCase.execute({ ...emailInput, html: "<p>Hi</p><script>" });
+
+    expect(sanitizer.sanitize).toHaveBeenCalledWith("<p>Hi</p><script>");
+    expect(notification.html).toBe("<p>Hi</p>");
+    expect(repository.save).toHaveBeenCalledWith(expect.objectContaining({ html: "<p>Hi</p>" }));
+  });
+
+  it("does not call the sanitizer when there is no html", async () => {
+    await useCase.execute(emailInput);
+
+    expect(sanitizer.sanitize).not.toHaveBeenCalled();
+  });
+
+  it("rejects the notification when nothing is left after sanitizing", async () => {
+    sanitizer.sanitize.mockResolvedValue("");
+
+    await expect(useCase.execute({ ...emailInput, html: "<script>steal()</script>" })).rejects.toThrow(
+      new InvalidNotificationError("Html must not be empty"),
+    );
+    expect(repository.save).not.toHaveBeenCalled();
   });
 });

@@ -43,4 +43,41 @@ describe("errorHandler", () => {
     expect(res.json).toHaveBeenCalledWith({ error: "Internal server error" });
     expect(logger.error).toHaveBeenCalledWith({ err }, "Unhandled error");
   });
+
+  it("returns the status and the message of a client error, such as a body that is too large, without logging it", () => {
+    const err = Object.assign(new Error("request entity too large"), { status: 413 });
+
+    const { res, logger } = handle(err);
+
+    expect(res.status).toHaveBeenCalledWith(413);
+    expect(res.json).toHaveBeenCalledWith({ error: "request entity too large" });
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 for a body that is not valid JSON", () => {
+    const err = Object.assign(new SyntaxError("Unexpected end of JSON input"), { status: 400 });
+
+    const { res } = handle(err);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: "Unexpected end of JSON input" });
+  });
+
+  it("does not trust a server error status: it still returns 500 without details and logs it", () => {
+    const err = Object.assign(new Error("upstream connection reset"), { status: 503 });
+
+    const { res, logger } = handle(err);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: "Internal server error" });
+    expect(logger.error).toHaveBeenCalledWith({ err }, "Unhandled error");
+  });
+
+  it("treats a status that is not a number as an unknown error", () => {
+    const err = Object.assign(new Error("odd error"), { status: "400" });
+
+    const { res } = handle(err);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+  });
 });

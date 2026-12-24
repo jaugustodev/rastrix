@@ -5,6 +5,7 @@ import { createRouter } from "./routes.ts";
 import { GetNotificationUseCase } from "../application/notification/get-notification.use-case.ts";
 import { ListNotificationsUseCase } from "../application/notification/list-notifications.use-case.ts";
 import { SendNotificationUseCase } from "../application/notification/send-notification.use-case.ts";
+import { SanitizeHtmlSanitizer } from "../infra/html/sanitize-html.sanitizer.ts";
 import { createPool } from "../infra/postgres/pool.ts";
 import { logger } from "../infra/observability/logger.ts";
 import { PostgresNotificationRepository } from "../infra/postgres/repository/notification/notification.repository.ts";
@@ -16,9 +17,10 @@ export function createContainer(config: Config) {
   const pool = createPool(config.database, logger);
   const notificationRepository = new PostgresNotificationRepository(pool);
   const notificationQueue = new SqsNotificationQueue(new SQSClient(), config.queues);
+  const htmlSanitizer = new SanitizeHtmlSanitizer();
 
   // Application: use cases receive the infra through their interfaces
-  const sendNotification = new SendNotificationUseCase(notificationRepository, notificationQueue, logger);
+  const sendNotification = new SendNotificationUseCase(notificationRepository, notificationQueue, htmlSanitizer, logger);
   const getNotification = new GetNotificationUseCase(notificationRepository);
   const listNotifications = new ListNotificationsUseCase(notificationRepository);
 

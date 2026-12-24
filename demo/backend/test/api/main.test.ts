@@ -94,4 +94,19 @@ describe("main", () => {
     );
     expect(createContainer).not.toHaveBeenCalled();
   });
+
+  it("uses port 3000 when PORT is not set", async () => {
+    vi.stubEnv("PORT", undefined);
+
+    await import("../../src/api/main.ts");
+
+    expect(listen).toHaveBeenCalledWith(3000, expect.any(Function));
+  });
+
+  it.each(["abc", "0", "-1", "2.5"])("does not start when PORT is %s", async (port) => {
+    vi.stubEnv("PORT", port);
+
+    await expect(import("../../src/api/main.ts")).rejects.toThrow(`Invalid PORT: "${port}"`);
+    expect(createContainer).not.toHaveBeenCalled();
+  });
 });

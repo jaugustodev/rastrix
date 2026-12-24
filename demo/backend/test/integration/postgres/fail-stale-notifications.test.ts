@@ -18,7 +18,7 @@ describe("fail_stale_notifications (real Postgres)", () => {
   });
 
   beforeEach(async () => {
-    await pool.query("TRUNCATE notifications");
+    await pool.query("TRUNCATE notifications CASCADE");
   });
 
   afterAll(async () => {
@@ -88,5 +88,28 @@ describe("fail_stale_notifications (real Postgres)", () => {
     const stored = await repository.findById(email.id);
     expect(stored?.status).toBe("sent");
     expect(stored?.failureReason).toBeUndefined();
+  });
+
+  it("records the stale notification as not_processed_in_time in the not sent log", async () => {
+    const email = makeEmail();
+    await saveCreatedMinutesAgo(email, 11);
+
+    await failStale();
+
+    const { rows } = await pool.query(
+      "SELECT channel, error_type, provider, attempts FROM notification_not_send_log WHERE notification_id = $1",
+      [email.id],
+    );
+    expect(rows).toEqual([{ channel: "email", error_type: "not_processed_in_time", provider: null, attempts: null }]);
+  });
+
+  it("records nothing in the not sent log for a notification it leaves alone", async () => {
+    const email = makeEmail();
+    await saveCreatedMinutesAgo(email, 9);
+
+    await failStale();
+
+    const { rows } = await pool.query("SELECT 1 FROM notification_not_send_log WHERE notification_id = $1", [email.id]);
+    expect(rows).toEqual([]);
   });
 });
